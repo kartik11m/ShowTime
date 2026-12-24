@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom';
 
 const Loading = () => {
@@ -8,16 +8,16 @@ const Loading = () => {
 
   useEffect(()=>{
     if(nextUrl){
-      setTimeout(()=>{
+      const timeout=setTimeout(()=>{
         navigate('/' + nextUrl)
       },8000)
+      return ()=>clearTimeout(timeout)
     }
-  })
+  },[navigate,nextUrl])
 
   return (
     <div className='flex justify-center items-center h-[80vh]'>
-        <div className="animate-spin rounded-full h-14 w-14 border-2
-        border-t-primary"></div>
+        <div className="projector-loading" role="status">Loading</div>
     </div>
   )
 }
