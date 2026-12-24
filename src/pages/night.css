@@ -1,0 +1,68 @@
+.night {padding:118px var(--edge) 32px;min-height:75svh;max-width:1480px;margin:auto}
+.night button {cursor:pointer}
+.night button:disabled {cursor:default;opacity:.55}
+.night h1 {font:400 clamp(48px,6vw,100px)/1.06 Anton,Impact,sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+.night h2 {font-weight:600;font-size:clamp(24px,2.5vw,36px);line-height:1.18;letter-spacing:-.035em}
+.night p {color:#c4c3ce;max-width:58ch;margin:12px 0 20px;line-height:1.55}
+.night p[role=alert] {color:#ffb393}
+.night-intro {display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:center;min-height:55vh;padding-bottom:50px}
+.night-intro form {max-width:470px}
+.night label {display:block;color:#e3dfe6;font-size:14px;margin-bottom:17px}
+.night input {display:block;margin-top:7px;width:100%;min-width:0;background:#1a1a25;border:1px solid #ffffff30;border-radius:12px;padding:13px;font-size:16px;color:white}
+.night-tabs,.night-head,.night-head ol,.night-head li,.night-entry,.night-members,.night-line,.night-line>span,.night-line>strong,.night-line button,.night-times,.night-preview {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.night-tabs {margin:24px 0 18px;gap:4px;background:#17171e;padding:5px;border-radius:32px}
+.night-tabs button {flex:1;padding:10px;border-radius:32px;font-size:14px}
+.night-tabs [aria-pressed=true] {background:#ffe3b3;color:#211622}
+.night-fan {position:relative;height:clamp(310px,34vw,530px);isolation:isolate;background:radial-gradient(ellipse,#ca183960,transparent 68%)}
+.night-fan img {position:absolute;width:43%;top:50%;left:50%;aspect-ratio:2/3;object-fit:cover;border:2px solid #ffffff45;box-shadow:0 14px 52px #050412cc;border-radius:16px;transform:translate(-50%,-50%) rotate(calc(var(--slot)*15deg)) translateX(calc(var(--slot)*55%));transform-origin:50% 90%}
+.night-fan img:nth-child(2){z-index:1}
+.night-entry {padding:19px 0;border-bottom:1px solid #ffffff24;gap:16px}
+.night-entry strong {margin-right:auto;overflow-wrap:anywhere}
+.night-entry svg,.night-line svg,.night> a,.night-line button:not(.ticket-link),.night-members>button,.night-payment>svg,.night-preview {color:#ffda9a}
+.night-head,.night-members,.night-step>.night-line {justify-content:space-between;gap:20px;margin:20px 0}
+.night-head ol {color:#aaa9b2}
+.night-head li {padding:8px 12px;border-radius:24px;font-size:14px;gap:6px}
+.night-head li[aria-current] {color:#fff;background:#b01738}
+.night-members {padding:17px 0;border-block:1px solid #ffffff24;margin-bottom:36px;font-size:14px}
+.night-line>span {padding:8px 12px;background:#1c1d28;border-radius:26px;overflow-wrap:anywhere}
+.night-line b {color:#ffda9a}
+.night-films {display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:22px;margin-bottom:36px}
+.night-films button {position:relative;overflow:hidden;text-align:left;border-radius:14px;background:#181822;border:2px solid transparent;padding-bottom:17px;transition:transform .3s,border-color .3s}
+.night-films img {width:100%;aspect-ratio:2/3;object-fit:cover}
+.night-films :is(strong,span) {display:block;margin:12px 12px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.night-films span {margin-top:4px;font-size:14px;color:#ffc982}
+.night-films i {position:absolute;bottom:0;left:0;height:5px;background:#ffb851;transition:width .45s}
+.night-films [aria-pressed=true],.night-times [aria-pressed=true] {border-color:#ffcb83;background:#39232c}
+.night-times {margin:18px 0 36px}
+.night-times button {border:1px solid #ffffff38;border-radius:14px;padding:15px;text-align:left}
+.night-times span {display:block;color:#ffda9a;margin-top:6px}
+.night-room {max-width:980px;margin:auto}
+.night-room .seat-grid .friend-seat,.night-room .legend span:nth-child(4):before {background:#68dfdb;color:#0e2025;opacity:1}
+.night-room .legend {flex-wrap:wrap}
+.night-room .legend span:nth-child(3):before {background:#555568}
+.night-line>span button {padding:4px}
+.night-payment {margin:45px auto;max-width:500px;text-align:center;padding:32px;background:radial-gradient(ellipse at top,#461930,#13141f);border-radius:26px}
+.night-payment>svg,.night-payment .ticket-link {margin:16px auto}
+@media(prefers-reduced-motion:no-preference){
+  .night-step,.night-payment {animation:rise .46s both}
+  .night-payment>svg {animation:night-stamp .68s both}
+  .night-entry {animation:rise .32s both}
+  .night-films [aria-pressed=true] img {animation:night-pick .38s both}
+  @keyframes night-pick {from {opacity:.55;transform:scale(.95)}}
+  @keyframes night-stamp {from {transform:scale(.1) rotate(-35deg)}65% {transform:scale(1.18)}}
+  .night-fan img {animation:deal .75s cubic-bezier(.2,.7,.1,1) both}
+  .night-films button:hover {transform:translateY(-5px)}
+  .night-line b,.night-room .seat-grid [aria-pressed=true] {animation:claim-seat .36s}
+  @keyframes deal {from {transform:translate(-50%,-33%) rotate(0deg);opacity:0}}
+  @keyframes claim-seat {50%{transform:scale(1.14)}}
+}
+@media(max-width:760px){
+  .night {padding:88px 5vw 28px}
+  .night-intro {display:flex;flex-direction:column-reverse;align-items:stretch;gap:12px}
+  .night-fan {height:185px;width:240px;margin:auto}
+  .night-films {grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+  .night-head ol {gap:3px}
+  .night-head li {padding:7px 10px}
+  .night-room .legend {font-size:12px;gap:10px}
+  .night-members {margin-bottom:20px}
+}
