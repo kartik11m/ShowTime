@@ -1,65 +1,59 @@
-import React, { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { assets } from '../assets/assets'
-import { MenuIcon, SearchIcon, TicketPlus, XIcon } from 'lucide-react'
-import { UserButton, useUser , useClerk } from '@clerk/clerk-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Menu, TicketPlus, X, Clapperboard } from 'lucide-react'
+import { UserButton, useClerk } from '@clerk/clerk-react'
 import { useAppContext } from '../context/AppContext'
 
-const Navbar = () => {
-    const [isOpen , setIsOpen] = useState(false);
-    const {user} = useUser();
-    const {openSignIn} = useClerk()
-    const navigate = useNavigate()
-
-    const {favoriteMovies} = useAppContext();
-
-  return (
-    <div className='fixed top-0 left-0 z-50 w-full 
-    flex items-center justify-between px-6 md:px-16 lg:px-36 py-5'>
-        <Link to='/' className='max-md:flex-1'>
-            <img src={assets.logo} alt="" className='w-36 h-auto'/>
-        </Link>
-
-        <div className={`max-md:absolute max-md:top-0 max-md:left-0 max-md:font-medium
-        max-md:text-lg z-50 flex flex-col md:flex-row items-center
-        max-md:justify-center gap-8 min-md:px-8 py-3 max-md:h-screen
-        min-md:rounded-full backdrop-blur bg-black/70 md:bg-white/10 md:border
-        border-gray-300/20 overflow-hidden transition-[width] duration-300 ${isOpen ? 'max-md:w-full' : 'max-md:w-0'}`
-        }>
-            <XIcon className='md:hidden absolute top-6 right-6 w-6 h-6 cursor-pointer'
-                onClick={()=> setIsOpen(!isOpen)}
-            />
-            <Link onClick={()=> {scrollTo(0,0) ; setIsOpen(false)}} to='/'>Home</Link>
-            <Link onClick={()=> {scrollTo(0,0) ; setIsOpen(false)}} to='/movies'>Movies</Link>
-            <Link onClick={()=> {scrollTo(0,0) ; setIsOpen(false)}} to='/'>Threaters</Link>
-            <Link onClick={()=> {scrollTo(0,0) ; setIsOpen(false)}} to='/'>Releases</Link>
-            {favoriteMovies.length > 0 && <Link onClick={()=> {scrollTo(0,0) ; setIsOpen(false)}} to='/favourite'>Favorites</Link>}
-        </div>
-
-        <div className='flex items-center gap-8'>
-            <SearchIcon className='max-md:hidden w-6 h-6 cursor-pointer'/>
-            {
-                !user ? 
-                (<button 
-                    onClick={openSignIn}
-                    className='px-4 py-1 sm:px-7 sm:py-2 bg-primary hover:bg-primary-dull transition rounded-full font-medium cursor-pointer'>Login</button>)
-                :(
-                   <UserButton>
-                        <UserButton.MenuItems>
-                            <UserButton.Action label = "My Bookings" labelIcon={<TicketPlus width={15}/>} onClick={()=> navigate('/my-bookings')}/>
-                        </UserButton.MenuItems>
-                   </UserButton>
-                )
-                // if user is not logged in then it will display the Login button or if user is logged in then it will display the UserButton
-            }
-        </div>
-
-        <MenuIcon className='max-md:ml-4 md:hidden w-8 h-8 cursor-pointer' 
-            onClick={() => setIsOpen(!isOpen)}
-        />
-        {/* Hamburger icon */}
-    </div>
-  )
+export default function Navbar() {
+  const [open,setOpen] = useState(false)
+  const [solid,setSolid] = useState(false)
+  const { user, favoriteMovies } = useAppContext()
+  const { openSignIn } = useClerk()
+  const navigate = useNavigate()
+  const { pathname, hash } = useLocation()
+  const menu=useRef(null)
+  useLayoutEffect(()=>{
+    const nav=menu.current
+    const active=nav.querySelector('[aria-current]')
+    function align(){
+      if(!active || !nav.offsetWidth) return
+      nav.style.setProperty('--tab-x',active.offsetLeft+'px')
+      nav.style.setProperty('--tab-width',active.offsetWidth+'px')
+    }
+    align()
+    const observer=new ResizeObserver(align)
+    observer.observe(nav)
+    return ()=>observer.disconnect()
+  },[pathname,hash,open,user,favoriteMovies.length])
+  useEffect(() => {
+    const update = () => setSolid(window.scrollY > 36)
+    update()
+    window.addEventListener('scroll',update)
+    return () => window.removeEventListener('scroll',update)
+  }, [])
+  function close() {
+    setOpen(false)
+    window.scrollTo({top:0,behavior:'instant'})
+  }
+  return <header className={'marquee ' + (solid || open || pathname !== '/' ? 'solid' : '')}
+    onKeyDown={e => {if(e.key === 'Escape') setOpen(false)}}>
+    <Link className="brand" to="/" onClick={close}><Clapperboard/>Show<span>Time</span></Link>
+    <nav ref={menu} className={open ? 'expanded' : ''}>
+      <Link to="/" aria-current={pathname === '/' && !hash ? 'page' : undefined} onClick={close}>Home</Link>
+      <NavLink className="explore-entry" to="/explore" onClick={close}>Explore</NavLink>
+      <NavLink to="/movies"  onClick={close}>Movies</NavLink>
+      <NavLink to="/showtimes" onClick={close}>Showtimes</NavLink>
+      <NavLink to="/snacks" onClick={close}>Snacks</NavLink>
+      <NavLink to="/night" onClick={close}>Movie night</NavLink>
+      {user && <NavLink to="/my-bookings" onClick={close}>Tickets</NavLink>}
+      {favoriteMovies.length > 0 && <NavLink to="/favourite" onClick={close}>Favorites</NavLink>}
+    </nav>
+    {user ? <UserButton><UserButton.MenuItems>
+      <UserButton.Action label="My Bookings" labelIcon={<TicketPlus size={15}/>} onClick={() => navigate('/my-bookings')}/>
+    </UserButton.MenuItems></UserButton> :
+      <button className="login" onClick={() => openSignIn()}>Sign in</button>}
+    <button className="toggle" aria-label="Toggle navigation" aria-expanded={open} onClick={() => setOpen(!open)}>
+      {open ? <X/> : <Menu/>}
+    </button>
+  </header>
 }
-
-export default Navbar
