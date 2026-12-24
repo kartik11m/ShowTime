@@ -1,0 +1,48 @@
+.wallet {margin:0 auto;padding:128px var(--edge) 40px;max-width:1280px;min-height:58svh}
+.wallet h1 {font-size:clamp(36px,5vw,72px);line-height:1.1;letter-spacing:-.04em;font-weight:700;margin:16px 0}
+.wallet p,.wallet [role=status] {color:#c7c7d3}
+.wallet button {cursor:pointer}
+.wallet button:hover,.wallet a:hover {text-decoration:underline}
+.wallet .confirmed,.pass-brand,.pass-ref,.stub button {display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.wallet .confirmed {color:#9ee7ca}
+.pass {display:grid;grid-template-columns:minmax(0,1fr) 230px;border-radius:22px;overflow:hidden;margin-top:32px;box-shadow:0 18px 46px #0005}
+.pass-body {position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;gap:25px;padding:clamp(20px,3vw,42px);background:#241523}
+.pass-art,.pass-body:after {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.pass-body:after {content:'';background:linear-gradient(95deg,#100d19ec,#1a12268c),linear-gradient(0deg,#100915e6,transparent 80%)}
+.pass-brand {font-weight:700;font-size:20px}
+.pass-brand svg {color:#ff5471}
+.pass-brand span {margin-left:auto;color:#ffe0a2;font-weight:500;font-size:14px}
+.pass h2 {font:400 clamp(34px,4vw,66px)/1.08 Anton,Impact,sans-serif;text-transform:uppercase;overflow-wrap:anywhere;text-wrap:balance}
+.pass dl {display:flex;gap:16px 36px;flex-wrap:wrap}
+.pass dt {color:#ceccd6;font-size:13px}
+.pass dd {font-size:18px;font-weight:600}
+.pass-ref {justify-content:space-between;color:#d1ccd6;font-size:13px;overflow-wrap:anywhere}
+.pass-ref b {font-size:16px;color:white}
+.stub {background:#fff8e9;color:#221b2a;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;border-left:2px dashed #988d85;padding:22px;text-align:center}
+.stub:before,.stub:after {content:'';position:absolute;left:-15px;width:28px;height:28px;border-radius:50%;background:#08090d;top:-14px}
+.stub:after {top:auto;bottom:-14px}
+.stub button {font-size:14px}
+.stub svg[role=img] {border-radius:6px}
+.refresh {margin-top:26px;color:#ddd}
+@media(prefers-reduced-motion:no-preference) {
+  .pass {animation:issue .7s cubic-bezier(.18,.82,.21,1) both}
+  .confirmed svg {animation:stamp .6s both}
+  @keyframes issue {from {clip-path:inset(0 0 100%);transform:translateY(-24px);opacity:.4}to{clip-path:inset(0)}}
+  @keyframes stamp {from {transform:rotate(-25deg) scale(.25)}65%{transform:scale(1.18)}}
+}
+@media(max-width:760px) {
+  .wallet {padding-top:88px}
+  .pass {grid-template-columns:minmax(0,1fr)}
+  .stub {border-left:0;border-top:2px dashed #988d85}
+  .stub:before,.stub:after {top:-15px;left:-14px}
+  .stub:after {left:auto;right:-14px}
+  .pass-brand {font-size:17px}
+  .pass dl {gap:12px 24px}
+}
+@media print {
+  body:has(.printing) :is(.marquee,.credits,.picks,.wallet>:not(.printing),.stub button,.stub a,.pass-art,.pass-body:after) {display:none!important}
+  .wallet {padding:0}
+  .pass.printing {animation:none;box-shadow:none;border:1px solid black;break-inside:avoid}
+  .printing,.printing * {color:black!important;background:white!important}
+  .printing .stub svg {display:block}
+}
