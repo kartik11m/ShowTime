@@ -4,7 +4,10 @@ import { Routes,Route, useLocation } from 'react-router-dom'
 import Home from './pages/Home'
 import MovieDetails from './pages/MovieDetails'
 import Movies from './pages/Movies'
+import Showtimes from './pages/Showtimes'
+import Compare from './pages/Compare'
 import SeatLayout from './pages/SeatLayout'
+import CheckTicket from './pages/CheckTicket'
 import MyBookings from './pages/MyBookings'
 import Favourite from './pages/Favourite'
 import {Toaster} from 'react-hot-toast'
@@ -17,23 +20,42 @@ import ListBookings from './pages/admin/ListBookings'
 import { useAppContext } from './context/AppContext.jsx'
 import { SignIn } from '@clerk/clerk-react'
 import Loading from './components/Loading.jsx'
+import './motion.css'
 
+
+const MovieNight = React.lazy(() => import('./pages/MovieNight'))
+const Snacks = React.lazy(() => import('./pages/Snacks'))
+const Explore = React.lazy(() => import('./pages/Explore'))
 
 const App = () => {
 
-const isAdminRoute = useLocation().pathname.startsWith('/admin');
+const {pathname,state} = useLocation();
+const isAdminRoute = pathname.startsWith('/admin');
 
 const {user} = useAppContext();
 
+  if (pathname === '/explore' || pathname === '/explore/') return (
+    <React.Suspense fallback={<Loading/>}><Explore/></React.Suspense>
+  )
   return (
     <>
     <Toaster/>
+      {!isAdminRoute && !state?.movie && !state?.lobby &&
+        <div key={pathname} className="screen-aperture" aria-hidden="true"/>}
       {!isAdminRoute && <Navbar/>}
       <Routes>
         <Route path='/' element={<Home/>}/>
         <Route path='/movies' element={<Movies/>}/>
+        <Route path='/snacks' element={<React.Suspense fallback={<Loading/>}><Snacks/></React.Suspense>}/>
+        <Route path='/night/:id?' element={<React.Suspense fallback={<Loading/>}><MovieNight/></React.Suspense>}/>
+        <Route path='/showtimes' element={<Showtimes/>}/>
+        <Route path='/compare' element={<Compare/>}/>
+        <Route path='/preview/:id/auditorium' element={<SeatLayout preview/>}/>
+        <Route path='/preview/:id' element={<MovieDetails preview/>}/>
         <Route path='/movies/:id' element={<MovieDetails/>}/>
         <Route path='/movies/:id/:date' element={<SeatLayout/>}/>
+        <Route path='/ticket-check' element={<CheckTicket/>}/>
+        <Route path='/preview/:id/ticket' element={<MyBookings preview/>}/>
         <Route path='/my-bookings' element={<MyBookings/>}/>
         <Route path='/loading/:nextUrl' element={<Loading/>}/>
         <Route path='/favourite' element={<Favourite/>}/>
@@ -43,6 +65,7 @@ const {user} = useAppContext();
           </div>
         )}>
           <Route index element={<Dashboard/>}/>
+          <Route path='snacks' element={<React.Suspense fallback={<Loading/>}><Snacks staff/></React.Suspense>}/>
           <Route path='add-shows' element={<AddShows/>}/>
           <Route path='list-shows' element={<ListShows/>}/>
           <Route path='list-bookings' element={<ListBookings/>}/>
