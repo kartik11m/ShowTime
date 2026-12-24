@@ -1,169 +1,167 @@
-import React, { useEffect, useState } from 'react'
-import { data, useNavigate, useParams } from 'react-router-dom'
-import { assets, dummyDateTimeData, dummyShowsData } from '../assets/assets';
-import Loading from '../components/Loading';
-import {ArrowRightIcon, ClockIcon} from "lucide-react"
-import isoTimeFormat from '../lib/isoTimeFormat';
-import BlurCircle from '../components/BlurCircle';
-import toast from 'react-hot-toast';
-import { useAppContext } from '../context/AppContext';
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import { ArrowLeft, ArrowRight, Eye, X } from 'lucide-react'
+import toast from 'react-hot-toast'
+import { useAppContext } from '../context/AppContext'
+import { dummyShowsData } from '../assets/assets'
+import isoTimeFormat from '../lib/isoTimeFormat'
+import { seats } from '../lib/seats'
+import Auditorium from '../components/Auditorium'
+import './seats.css'
 
-const SeatLayout = () => {
+const demoTaken=['A3','A4','B6','C5','C6','D1','D2','E7','F3','F4','H8','J5']
+const demoTime={showId:'sample'}
 
-  const groupRows = [["A" , "B"],["C","D"],["E","F"],["G","H"],["I" ,"J"]]
-
-  const {id,date} = useParams();
-  const [selectedSeats , setSelectedSeats] = useState([]);
-  const [selectedTime , setSelectedTime] = useState(null);
-  const [show , setShow] = useState(null);
-  const [occupiedSeats , setOccupiedSeats] = useState([]);
-
-  const navigate = useNavigate();
-
-  const {axios, getToken , user} = useAppContext();
-
-  const getShow = async() =>{
-    try{
-      const {data} = await axios.get(`/api/show/${id}`)
-      if(data.success){
-        setShow(data);
-      }
-    }catch(error){
-      console.log(error);
-    }
-  }
-
-  const handleSeatClick = (seatId)=>{
-    if(!selectedTime){
-      return toast("Please Select time first")
-    }
-    if(!selectedSeats.includes(seatId) && selectedSeats.length > 4){
-      return toast("You can only select 5 seats");
-    }
-    if(occupiedSeats.includes(seatId)){
-      return toast('This seat is already booked');
-    }
-    setSelectedSeats(prev => prev.includes(seatId) ? prev.filter(seat => seat !== 
-    seatId) : [...prev , seatId]);
-  }
-
-  const renderSeats = (row , count = 9)=>(
-    <div key={row} className='flex gap-2 mt-2'>
-      <div className='flex flex-wrap items-center justify-center gap-2'>
-        {Array.from({length:count}, (_,i) =>{
-          const seatId = `${row}${i + 1}`;
-          return(
-            <button key={seatId} onClick={() => handleSeatClick(seatId)}
-            className={`h-8 w-8 rounded border border-primary/60 cursor-pointer
-              ${selectedSeats.includes(seatId) && "bg-primary text-white"}
-              ${occupiedSeats.includes(seatId) && "opacity-50"}`}
-            >
-              {seatId}
-            </button>
-          )
-        })}
-      </div>
-    </div>
-  )
-
-  const getOccupiedSeats = async ()=>{
-    try{
-      if (!selectedTime || !selectedTime.showId) {
-            console.warn("selectedTime or selectedTime.showId is undefined.  Skipping API call.");
-            return; 
-      }
-      const {data} = await axios.post(`/api/booking/seats/${selectedTime.showId}`);
-      if(data.success){
-        setOccupiedSeats(data.occupiedSeats)
-      }else{
-        toast.error(data.message);
-      }
-    }catch(error){
-      console.log(error);
-    }
-  }
-
-  const bookTickets = async ()=>{
-    try{
-      if(!user){
-        return toast.error('Please login to proceed');
-      }
-      if(!selectedTime || !selectedSeats.length){
-        return toast.error('Please select a time and seats');
-      }
-      const {data} = await axios.post('/api/booking/create' ,
-        {showId : selectedTime.showId, selectedSeats}, 
-        {headers: {Authorization : `Bearer ${await getToken()}`}});
-
-      if(data.success){
-        window.location.href = data.url;
-        // toast.success(data.message);
-        // navigate('/my-bookings');
-      }else{
-        toast.error(data.message)
-      }
-    }catch(error){
-      toast.error(error.message);
-    }
-  }
-
-  useEffect(() => {
-    getShow();
-  },[])
-
-  useEffect(() => {
-  if (selectedTime?.showId) {
-    getOccupiedSeats();
-  } else {
-    console.log("selectedTime or selectedTime.showId is undefined. Skipping API call.");
-  }
-}, [selectedTime]);
-
-  return show ? (
-    <div className='flex flex-col md:flex-row px-6 md:px-16 lg:px-40 py-30 md:pt-50'>
-      <div className="w-60 bg-primary/10 border border-primary/20 rounded-lg py-10 h-max md:sticky md:top-30">
-        <p className='text-lg font-semibold px-6'>Available Timings</p>
-        <div>
-          {show.dateTime[date].map((item)=>(
-            <div key={item.time} onClick={() => setSelectedTime(item)} className={`flex items-center gap-2 px-6 py-2 w-max 
-            rounded-r-md cursor-pointer transition ${selectedTime?.time === item.time ? "bg-primary text-white" : "hover:bg-primary/20"}`}>
-              <ClockIcon className="w-4 h-4"/>
-              <p className='text-sm'>{isoTimeFormat(item.time)}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Seat Layout */}
-      <div className='relative flex-1 flex flex-col items-center max-md:mt-16'>    
-        <BlurCircle top='-100px' left='-100px'/>
-        <BlurCircle bottom='0' right='0'/>
-        <h1 className='text-2xl font-semibold mb-4'>Select your seat</h1>
-        <img src={assets.screenImage} alt="screen" />
-        <p className='text-gray-400 text-sm mb-16'>SCREEN SIDE</p>
-
-        <div className='flex flex-col items-center mt-10 text-xs text-gray-300'>
-          <div className='grid grid-cols-2 md:grid-cols-1 gap-8 md:gap-2 mb-6'>
-            {groupRows[0].map(row => renderSeats(row))}
-          </div>
-          <div className='grid grid-cols-2 gap-11'>
-            {groupRows.slice(1).map((group , idx)=>(
-              <div key={idx}>
-                {group.map(row => renderSeats(row))}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <button onClick={bookTickets} className='flex items-center gap-1 mt-20 px-10 py-3 text-sm 
-        bg-primary hover:bg-primary-dull transition rounded-full font-medium cursor-pointer
-        active:scale-95'>
-          Proceed to Checkout
-          <ArrowRightIcon strokeWidth={3} className='w-4 h-4'/>
-        </button>
-      </div>
-    </div>
-  ): <Loading/>
+export default function SeatLayout({preview=false}) {
+  const {id,date}=useParams()
+  return <Room key={id+date} id={id} date={date} preview={preview}/>
 }
 
-export default SeatLayout
+function Room({id,date,preview}) {
+  const {state}=useLocation()
+  const {axios,user,getToken}=useAppContext()
+  const [movie,setMovie]=useState(()=>preview ? dummyShowsData.find(m=>String(m._id)===id) : null)
+  const [times,setTimes]=useState([])
+  const [time,setTime]=useState(preview ? demoTime : null)
+  const [occupied,setOccupied]=useState(preview ? demoTaken : null)
+  const [selected,setSelected]=useState([])
+  const [view,setView]=useState(null)
+  const [mode,setMode]=useState('3D')
+  const [failed,setFailed]=useState(false)
+  const [error,setError]=useState('')
+  const [retry,setRetry]=useState(0)
+  const [sending,setSending]=useState(false)
+  const room=useRef(null)
+  useEffect(()=>{
+    if(view) room.current?.scrollIntoView({block:"start"})
+  },[view])
+  const back=(preview ? '/preview/' : '/movies/')+id
+  const fallback=useCallback(()=>{
+    setFailed(true)
+    setMode('2D')
+    setView(null)
+  },[])
+
+  useEffect(()=>{
+    window.scrollTo({top:0,behavior:'instant'})
+    if(preview || time) return
+    const controller=new AbortController()
+    axios.get('/api/show/'+id,{signal:controller.signal,timeout:10000}).then(({data})=>{
+      if(controller.signal.aborted) return
+      if(!data.success || !data.movie) throw new Error()
+      const items=[...(data.dateTime?.[date] || [])].sort((a,b)=>Date.parse(a.time)-Date.parse(b.time))
+      setMovie(data.movie)
+      setTimes(items)
+      const requested=items.find(i=>i.showId===state?.showId)
+      if(!items.length) setError('No screenings left on this date.')
+      else if(state?.showId && !requested) setError('This screening is no longer available. Select another time.')
+      else setTime(requested || items[0])
+    }).catch(()=>{if(!controller.signal.aborted) setError('Cannot load screenings.')})
+    return ()=>controller.abort()
+  },[axios,id,date,preview,time,retry,state?.showId])
+
+  useEffect(()=>{
+    if(preview || !time) return
+    const controller=new AbortController()
+    axios.post('/api/booking/seats/'+time.showId,{}, {signal:controller.signal,timeout:10000})
+      .then(({data})=>{
+        if(controller.signal.aborted) return
+        if(!data.success || !Array.isArray(data.occupiedSeats)) throw new Error()
+        setOccupied(data.occupiedSeats)
+      }).catch(()=>{if(!controller.signal.aborted) setError('Cannot check seat availability.')})
+    return ()=>controller.abort()
+  },[axios,preview,time,retry])
+
+  useEffect(()=>{
+    const escape=e=>{if(e.key==='Escape') setView(null)}
+    window.addEventListener('keydown',escape)
+    return ()=>window.removeEventListener('keydown',escape)
+  },[])
+
+  function changeTime(item){
+    if(item===time || sending) return
+    setTime(item)
+    setOccupied(null)
+    setError('')
+    setSelected([])
+    setView(null)
+  }
+  function pick(seat){
+    if(!occupied || sending || view) return
+    if(occupied.includes(seat)) return toast('Seat '+seat+' is taken')
+    if(!selected.includes(seat) && selected.length>=5) return toast('Choose up to five seats',{id:'seat-limit'})
+    setSelected(old=>old.includes(seat) ? old.filter(s=>s!==seat) : [...old,seat])
+  }
+  async function checkout(){
+    if(preview || sending || !selected.length || !occupied || !time) return
+    if(!user) return toast.error('Sign in to book tickets')
+    setSending(true)
+    try {
+      const {data}=await axios.post('/api/booking/create',{showId:time.showId,selectedSeats:selected},
+        {headers:{Authorization:'Bearer '+await getToken()}})
+      if(data.success && data.url) {
+        window.location.assign(data.url)
+        return
+      }
+      toast.error(data.message || 'Booking unavailable')
+      setOccupied(null)
+      setSelected([])
+      setView(null)
+      setRetry(n=>n+1)
+    } catch {
+      toast.error('Could not confirm booking. Check My Bookings before retrying.')
+    }
+    setSending(false)
+  }
+  return <main className={state?.lobby?'booking lobby-arrival':'booking'}>
+    {state?.lobby && <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <Link className="return-link" state={{tray:state.tray}} to={'/explore?room=screen&pick='+id+(time?.showId?'&show='+time.showId:'')}><ArrowLeft size={16}/>Cinema lobby</Link>
+      {state.tray && <Link to="/snacks" state={{snack:state.tray}}>Order {state.tray.size} {state.tray.flavor} popcorn →</Link>}
+    </div>}
+    {state?.fromSchedule ? <Link className="return-link" to={'/showtimes?movie='+id}><ArrowLeft size={16}/>Showtimes</Link> :
+      <Link className="return-link" to={back}><ArrowLeft size={16}/>Film details</Link>}
+    <header>
+      <div><h1>{movie?.title || 'Select seats'}</h1>
+        <p>{preview ? 'Demo auditorium · No reservations' : new Date(date+'T00:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p>
+      </div>
+      <div className="show-times">{times.map(item=>
+        <button key={item.showId} disabled={sending} aria-pressed={time===item} onClick={()=>changeTime(item)}>{isoTimeFormat(item.time)}</button>)}</div>
+    </header>
+    {error ? <p role="alert">{error} <button className="underline" onClick={()=>{setError('');setRetry(n=>n+1)}}>Retry</button></p> :
+      !occupied ? <p role="status">Checking availability…</p> :
+      <section ref={room} className="room">
+        <div className="room-head">
+          <h2>{view ? 'View from '+view : 'Choose seats'}</h2>
+          {view ? <button className="leave-view" onClick={()=>setView(null)}><ArrowLeft size={16}/>Seat map</button> :
+            <div className="map-switch">{['3D','2D'].map(label=>
+              <button key={label} disabled={failed && label==='3D'} aria-pressed={mode===label} onClick={()=>setMode(label)}>{label}</button>)}</div>}
+        </div>
+        {failed && <p role="status">3D is unavailable on this device. Select seats on the 2D map.</p>}
+        {mode==='3D' ? <Auditorium selected={selected} occupied={occupied} view={view} onPick={pick} onFailure={fallback}/> :
+          <div className="seat-plan">
+            <div>Screen</div>
+            <div className="seat-grid">{seats.map(({id})=>
+              <button key={id} disabled={occupied.includes(id) || sending} aria-pressed={selected.includes(id)}
+                onClick={()=>pick(id)}>{id}</button>)}</div>
+          </div>}
+        <div className="legend">{view ? 'Approximate sightline based on a simulated auditorium.' :
+          <><span>Available</span><span>Selected</span><span>Taken</span></>}</div>
+        <div className="booking-bar">
+          <div><strong aria-live="polite">{selected.length} / 5 selected</strong>
+            <div className="seat-chips">{selected.map(s=>
+              <button key={s} disabled={sending} aria-label={view ? 'View from '+s : 'Remove '+s}
+                aria-pressed={view===s} onClick={()=>view ? setView(s) : pick(s)}>
+                {s}{!view && <X size={13}/>}</button>)}</div>
+          </div>
+          <div className="booking-actions">
+            {!failed && !view && <button disabled={!selected.length} onClick={()=>{setMode('3D');setView(selected.at(-1))}}>
+              <Eye size={17}/>View from seat</button>}
+            {preview && selected.length>0 && <Link className="ticket-link" to={back+'/ticket'} state={{seats:selected}}>Preview ticket</Link>}
+            {!preview && <button disabled={!selected.length || sending} className="pay" onClick={checkout}>
+              {sending ? 'Opening checkout…' : 'Checkout'}<ArrowRight size={16}/></button>}
+          </div>
+        </div>
+        {view && selected.length>1 && <p>Choose a seat number to compare views.</p>}
+      </section>}
+  </main>
+}
