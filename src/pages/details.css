@@ -1,0 +1,115 @@
+::view-transition-group(selected-trailer) {
+  animation-duration:.8s;
+  animation-timing-function:cubic-bezier(.22,.76,.22,1);
+}
+::view-transition-old(selected-trailer),::view-transition-new(selected-trailer) {
+  width:100%;height:100%;object-fit:cover;animation-duration:.75s;
+}
+::view-transition-old(selected-trailer) {animation-name:trailer-exit}
+::view-transition-new(selected-trailer) {animation-name:trailer-backdrop}
+@keyframes trailer-exit {from{border-radius:16px}35%{opacity:1}to{opacity:0;border-radius:0}}
+@keyframes trailer-backdrop {from{opacity:0}to{opacity:1}}
+::view-transition-group(selected-poster) {
+  animation-duration:.64s;
+  animation-timing-function:cubic-bezier(.2,.75,.18,1);
+  z-index:2;
+}
+::view-transition-old(selected-poster),::view-transition-new(selected-poster) {
+  height:100%;
+  object-fit:cover;
+  border-radius:14px;
+}
+::view-transition-old(root),::view-transition-new(root) {animation-duration:.38s}
+.film-status {min-height:80svh;display:grid;place-content:center;gap:18px;text-align:center}
+.details button {cursor:pointer}
+.premiere {
+  display:grid;
+  grid-template-columns:minmax(210px, min(26vw,385px)) minmax(0,1fr);
+  align-content:end;
+  align-items:end;
+  gap:32px 5vw;
+  min-height:81svh;
+  padding:118px var(--edge) 40px;
+  isolation:isolate;
+  position:relative;
+  overflow:hidden;
+}
+.panorama,.premiere:after {position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.panorama {object-fit:cover;object-position:50% 28%;z-index:-2}
+.premiere .hero-preview {z-index:-2}
+.premiere .hero-preview:after {display:none}
+.premiere-toolbar {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;min-height:40px;gap:8px}
+.premiere-toolbar .transport button {background:#08090d88;backdrop-filter:blur(12px)}
+.premiere-toolbar .transport button:hover {background:#292a36cc}
+.premiere:after {
+  content:'';
+  background:linear-gradient(0deg,#08090d 1%,#08090db8 50%,#08090d30 86%),
+    linear-gradient(90deg,#08090d70,#08090da6 42%,#08090d40);
+}
+.return-link,.detail-actions,.ticket-link,.date-next,.date-strip,.cast header div {display:flex;align-items:center;gap:12px}
+.return-link {grid-column:1/-1;width:fit-content;font-size:14px;text-shadow:0 1px 6px black}
+.return-link:hover {text-decoration:underline}
+.detail-poster {width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:14px;box-shadow:0 24px 45px #0008}
+.synopsis {max-width:760px;text-shadow:0 1px 12px #0009}
+.synopsis h1 {font:400 clamp(54px,6vw,108px)/1.06 Anton,Impact,sans-serif;text-transform:uppercase;margin:16px 0;overflow-wrap:anywhere;text-wrap:balance}
+.genres {font-weight:500;white-space:pre-wrap}
+.synopsis p {max-width:64ch;color:#e2e2e6;line-height:1.65;margin-top:18px}
+.synopsis .preview-note {color:var(--gold);font-size:14px}
+.detail-actions {margin-top:26px;flex-wrap:wrap}
+.detail-trailer {display:inline-flex;align-items:center;gap:9px;padding:11px 20px;border:1px solid #ffffff55;border-radius:30px;background:#ffffff15;cursor:pointer;margin-top:12px}
+.detail-trailer:hover {background:#ffffff30}
+.trailer-dialog button {cursor:pointer}
+@media(prefers-reduced-motion:no-preference){
+  .detail-trailer {transition:background .25s,translate .25s}
+  .detail-trailer:hover {translate:0 -2px}
+}
+.ticket-link {width:fit-content;border-radius:28px;background:#dc173a;padding:14px 24px;font-weight:600;text-shadow:none;transition:background .2s}
+.ticket-link:hover {background:#ef2347}
+.detail-actions button,.cast button {display:grid;place-items:center;background:#ffffff12;border:1px solid #ffffff40;border-radius:50%;width:50px;height:50px}
+.detail-actions button[aria-pressed=true] {color:var(--red)}
+.details button:hover {border-color:white}
+.screenings {padding:clamp(18px,3vw,42px);background:linear-gradient(105deg,#1d1f29,#101117);border:1px solid #ffffff1c;border-radius:22px;margin-top:32px;scroll-margin-top:100px}
+.date-strip {overflow-x:auto;padding:6px;gap:12px}
+.date-strip button {border:1px solid #ffffff30;min-width:80px;border-radius:14px;padding:10px;font-size:14px;color:#cccdd4;transition:.22s}
+.date-strip b {display:block;font-size:26px;color:white}
+.date-strip [aria-pressed=true] {background:#ce1738;border-color:#ff5672;color:white}
+.date-next {justify-content:space-between;flex-wrap:wrap;border-top:1px dashed #ffffff30;margin-top:20px;padding-top:20px}
+.date-next span {color:#cccdd4}
+.cast button {width:38px;height:38px}
+.cast ul {display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x proximity}
+.cast li {flex:0 0 clamp(100px,9vw,155px);text-align:center;scroll-snap-align:start;font-size:15px}
+.cast li div {display:grid;place-items:center;position:relative;aspect-ratio:1;background:#262735;border-radius:50%;margin-bottom:14px;font-size:32px;overflow:hidden}
+.cast img {position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.cast small {display:block;color:#aaaab5}
+@media(max-width:720px) {
+  .premiere {grid-template-columns:1fr;padding-top:90px;gap:22px}
+  .panorama,.premiere .hero-preview {height:490px}
+  .premiere:after {background:linear-gradient(#08090d30,#08090d66 210px,#08090d 486px)}
+  .detail-poster {width:clamp(135px,39vw,200px);margin:0 auto}
+  .synopsis h1 {font-size:clamp(40px,10vw,65px)}
+  .synopsis p {font-size:15px}
+  .date-strip button {min-width:67px}
+  .date-next {font-size:14px}
+  .ticket-link {padding:13px 18px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .cast ul {scroll-behavior:smooth}
+  .synopsis {animation:rise .6s .08s both}
+  .detail-actions button[aria-pressed=true] svg {animation:pulse-heart .32s}
+  @keyframes pulse-heart {50% {transform:scale(1.28)}}
+  @supports (animation-timeline:view()) {
+    .panorama {
+      animation:drift linear both;
+      animation-timeline:view();
+      animation-range:exit 0% exit 100%;
+    }
+    .cast li,.screenings {
+      animation:enter-frame linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 45%;
+    }
+    .cast li:nth-child(even) {animation-range:entry 4% entry 58%}
+    @keyframes drift {to {transform:translateY(15%) scale(1.06)}}
+    @keyframes enter-frame {from {opacity:.3;translate:0 22px}}
+  }
+}
