@@ -1,8 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Exile&family=Jaro:opsz@6..72&family=Lobster&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Outfit:wght@100..900&family=Pacifico&family=Playfair:ital,opsz,wght@0,5..1200,300..900;1,5..1200,300..900&family=Poetsen+One&family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 @theme{
-  --color-primary: #F84565;
+  --color-primary: #ff304f;
   --color-primary-dull : #D63854;
 }
 
@@ -14,7 +14,7 @@
 
 body{
   color: white;
-  background-color: #090908;
+  background-color: #08090d;
 }
 
 .no-scrollbar{
