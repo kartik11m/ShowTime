@@ -1,0 +1,81 @@
+.night-live {display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,26vw,360px);gap:clamp(22px,3vw,56px);align-items:start}
+.night-content {min-width:0}
+.night-live .night-films {grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:16px}
+.night-clock,.night-clock>div,.night-chat header,.night-chat header strong,.night-chat header span,.chat-bubble,.chat-author,.reaction-options,.reaction-counts,.night-chat form,.rank-row,.rank-row strong {display:flex;align-items:center;gap:9px}
+.night-clock {flex-wrap:wrap;border:1px solid #ffffff24;border-radius:16px;background:linear-gradient(110deg,#291c27,#161722);padding:14px 17px;margin-bottom:26px;font-size:14px}
+.night-clock>svg,.night-clock time,.rank-row.lead svg {color:#ffca87}
+.night-clock time {display:block;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+.night-clock.last-seconds time {color:#ff8094}
+.night-clock>div {margin-left:auto;flex-wrap:wrap}
+.night-clock button,.night-clock select {padding:8px 13px;border:1px solid #ffffff35;background:#12121c;color:#fff;border-radius:20px;font-size:13px}
+.night-clock button:last-child {background:#ffe3b3;color:#2b1920;font-weight:600}
+.night-chat {position:sticky;top:100px;display:flex;flex-direction:column;height:min(630px,calc(100dvh - 125px));border:1px solid #ffffff23;border-radius:22px;background:#14151f;overflow:hidden}
+.night-chat header {padding:20px;border-bottom:1px solid #ffffff16;justify-content:space-between}
+.night-chat header strong {font-size:18px;letter-spacing:-.03em}
+.night-chat header strong svg {color:#ffca87}
+.night-chat header span {font-size:12px;color:#bbb6c6}
+.night-chat header span:before {content:'';width:7px;height:7px;border-radius:50%;background:#e79c64}
+.night-chat header span[data-live=true]:before {background:#70e4b2;box-shadow:0 0 10px #70e4b2aa}
+.chat-log {flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 12px}
+.chat-log>p {font-size:14px;padding:20px 10px;text-align:center}
+.chat-log article {margin:16px 0 0;min-width:0}
+.chat-author {margin-bottom:5px;overflow-wrap:anywhere;color:#ffe3b3;font-weight:600;font-size:13px}
+.chat-author time {color:#abaabd;font-size:11px;font-weight:400;white-space:nowrap}
+.chat-own .chat-author,.chat-own .reaction-counts {justify-content:flex-end}
+.chat-bubble {align-items:flex-end;gap:5px}
+.chat-bubble span {border-radius:14px 14px 14px 4px;background:#282a38;display:block;max-width:85%;overflow-wrap:anywhere;white-space:pre-wrap;font-size:15px;padding:11px 13px}
+.chat-bubble button {padding:7px;color:#c6c6d4}
+.chat-own .chat-bubble {flex-direction:row-reverse}
+.chat-own .chat-bubble span {background:#992039;border-radius:14px 14px 4px 14px}
+.reaction-options {margin:7px 0;justify-content:space-around;background:#090a10;border-radius:30px;padding:4px;gap:2px}
+.reaction-options button {font-size:20px;padding:4px;border-radius:50%}
+.reaction-counts {gap:4px;margin-top:5px;flex-wrap:wrap}
+.reaction-counts button {background:#262737;color:white;font-size:13px;border-radius:18px;padding:3px 7px;border:1px solid #fff2}
+.reaction-counts [aria-pressed=true],.reaction-options [aria-pressed=true] {background:#553047;border-color:#ff90a3}
+.night-chat form {padding:13px 14px 6px;border-top:1px solid #ffffff16}
+.night-chat input {margin:0;font-size:16px;padding:10px 12px;background:#0c0d15}
+.chat-send {display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#dc183d}
+.night-chat small {color:#b0adc1;margin:0 16px 13px;font-size:11px}
+.night-chat p[role=alert],.chat-new {font-size:13px;margin:6px 12px;color:#ffcf91}
+.chat-launch,.chat-close,.chat-shade {display:none}
+.rank-list {position:relative}
+.rank-row {position:relative;flex-wrap:wrap;overflow:hidden;gap:13px;margin:10px 0;padding:16px;border-radius:15px;background:#181921;border:1px solid #ffffff25}
+.rank-row.lead {background:linear-gradient(100deg,#34212e,#1e1c27);border-color:#ffca8766}
+.rank-row div {flex:1 1 150px}
+.rank-row small {color:#ccc5ce}
+.rank-row b {font-variant-numeric:tabular-nums;color:#ffe3b3}
+.rank-row .ticket-link {padding:10px 15px;font-size:14px}
+.rank-row i {position:absolute;bottom:0;left:0;height:4px;background:#ffbf74;transition:width .5s}
+.final-ranking {margin-bottom:32px}
+.night-live .night-films button:disabled {opacity:.88;transform:none}
+@media(max-width:960px) {
+  .night-live {display:block;padding-bottom:65px}
+  .night-chat {display:none}
+  .chat-launch {display:flex;align-items:center;gap:7px;position:fixed;bottom:max(18px,env(safe-area-inset-bottom));right:18px;background:#ffe3b3;border-radius:35px;padding:13px 18px;color:#211521;box-shadow:0 6px 24px #0009;z-index:25;font-weight:600}
+  .chat-launch b {font-size:12px;color:white;background:#b51739;border-radius:22px;padding:2px 7px}
+  .chat-shade {display:block;position:fixed;inset:0;background:#05061299;backdrop-filter:blur(4px);z-index:60}
+  .night-chat.open-chat {display:flex;position:fixed;z-index:61;inset:auto 0 0;height:min(82dvh,710px);border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  .chat-close {display:grid;place-items:center;padding:6px}
+}
+@media(max-width:550px){
+  .night-live .night-films {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .night-clock>div {margin:0;width:100%}
+  .night-clock {padding:13px}
+  .night-clock button,.night-clock select {padding:8px 11px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .chat-log article,.night-chat.open-chat {animation:chat-in .26s ease-out}
+  .rank-row,.reaction-options {animation:rise .32s both}
+  .final-ranking {animation:reveal-winners .56s both}
+  .night-clock.last-seconds time,.rank-row b,.reaction-counts button,.night-films span {animation:vote-pop .4s both}
+  .reaction-options button {transition:transform .2s}
+  .reaction-options button:hover {transform:translateY(-5px) scale(1.18)}
+  .rank-row i {animation:count-up .6s both;transform-origin:left}
+  @keyframes chat-in {from{opacity:0;transform:translateY(14px)}}
+  @keyframes reveal-winners {from{opacity:0;transform:translateY(18px) scale(.97)}}
+  @keyframes count-up {from{transform:scaleX(0)}}
+  @keyframes vote-pop {0%{transform:scale(.85)}55%{transform:scale(1.09)}}
+}
+@media(prefers-reduced-motion:reduce) {
+  .night * {animation:none!important;transition:none!important}
+}
