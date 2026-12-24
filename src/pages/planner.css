@@ -1,0 +1,71 @@
+.planner {margin:0 var(--edge);min-height:70vh;padding:124px 0 36px;color-scheme:dark}
+.planner header,.planner header a,.finder,.title-search,.days,.mark-film,.match-bar,.comparison article>span,.no-times {display:flex;align-items:center;gap:12px}
+.planner header {justify-content:space-between;flex-wrap:wrap;margin-bottom:28px}
+.planner h1 {font:400 clamp(44px,6vw,86px)/1.1 Anton,Impact,sans-serif;text-transform:uppercase}
+.planner header a,.planner button:not([aria-pressed]) {color:#ffe0a5}
+.planner button {cursor:pointer}
+.planner button:hover:not(:disabled),.planner header a:hover {text-decoration:underline}
+.planner button:disabled {opacity:.5;cursor:default}
+.planner p,.finder {color:#bebdca}
+.finder {margin:24px 0;flex-wrap:wrap}
+.finder select,.schedule-filter input,.title-search {padding:12px 16px;border:1px solid #ffffff30;border-radius:12px;background:#181921;color:white;min-width:0;max-width:100%}
+.title-search {flex:1 1 280px}
+.title-search input {min-width:0;width:100%;outline:none}
+.title-search:focus-within {border-color:var(--gold)}
+.mark-film {font-size:14px;padding:10px 0;gap:6px}
+.mark-film[aria-pressed=true] {color:var(--gold)}
+.match-bar {position:sticky;bottom:18px;margin:30px auto 0;width:fit-content;border:1px solid #ffffff30;background:#191921f5;padding:8px 9px 8px 20px;box-shadow:0 10px 35px #0009;border-radius:42px;z-index:5;font-size:14px}
+.planner .ticket-link {padding:11px 18px;font-size:14px}
+.days,.comparison {overflow-x:auto;padding:6px 4px 14px}
+.days button {padding:13px 18px;border:1px solid #ffffff35;border-radius:14px;white-space:nowrap;font-size:13px}
+.days b {display:block;font-size:17px}
+.days [aria-pressed=true] {background:#cf1337}
+.schedule-filter {align-items:flex-end}
+.schedule-filter label {flex:1 1 135px;min-width:0;font-size:14px}
+.schedule-filter label:first-child {flex:2 1 215px}
+.schedule-filter :is(select,input) {display:block;width:100%;margin-top:7px;height:48px}
+.schedule-filter button {padding:12px}
+.schedule-note {font-size:14px;margin-bottom:24px}
+.show-row {display:grid;gap:22px;align-items:center;grid-template-columns:72px minmax(0,1fr) 170px 120px 114px;padding:18px 0;border-top:1px solid #fff2}
+.show-row img {width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px}
+.show-row h2,.comparison h2,.no-times h2 {font-weight:600;font-size:clamp(19px,2vw,28px);line-height:1.15;overflow-wrap:anywhere}
+.show-row h2 a:hover {color:var(--gold)}
+.show-row p {font-size:14px;margin-top:6px}
+.show-row b {font-size:19px}
+.no-times {margin-top:50px;flex-wrap:wrap;gap:22px}
+.comparison {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:0 26px;max-width:1120px}
+.comparison article {display:grid;grid-template-rows:subgrid;grid-row:span 8;position:relative}
+.comparison article>a:first-child {width:min(100%,250px)}
+.comparison img {width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:15px}
+.comparison article>button {position:absolute;top:10px;left:10px;padding:10px;background:#08090de6;border-radius:50%}
+.comparison h2 {margin:20px 0 12px}
+.comparison article>span {color:var(--gold);gap:5px;margin-bottom:15px}
+.comparison p {border-top:1px solid #fff2;padding:14px 0;color:white}
+.comparison small {display:block;color:#aaaab5;margin-bottom:5px}
+.comparison .ticket-link {margin-top:10px}
+@media(max-width:880px) {
+  .show-row {grid-template-columns:75px 1fr 1fr;gap:12px}
+  .show-row img {grid-row:span 2}
+  .show-row>div:first-of-type {grid-column:span 2}
+  .show-row .ticket-link,.show-row>span {grid-column:2/-1}
+}
+@media(max-width:600px) {
+  .planner {padding-top:92px}
+  .finder>select {flex:1;padding-inline:9px;font-size:14px}
+  .finder {gap:9px}
+  .schedule-filter label {flex-basis:45%}
+  .schedule-filter label:first-child {flex-basis:100%}
+  .finder select,.schedule-filter input {padding-inline:8px}
+  .comparison {grid-auto-columns:minmax(132px,46%);column-gap:14px}
+  .comparison h2 {font-size:17px}
+  .comparison p {font-size:14px}
+  .show-row {grid-template-columns:52px minmax(0,1fr) 85px}
+  .show-row b {font-size:16px}
+  .show-row p {font-size:12px}
+  .match-bar {gap:9px;font-size:12px;padding-left:12px;flex-wrap:wrap;justify-content:center}
+  .match-bar .ticket-link {font-size:12px;padding-inline:12px}
+}
+@media(min-width:781px) and (max-width:990px) {
+  .marquee:has(nav a:nth-child(6)) {padding-inline:14px;gap:5px}
+  .marquee nav:has(a:nth-child(6)) a {font-size:13px;padding:10px 6px}
+}
