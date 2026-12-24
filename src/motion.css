@@ -1,0 +1,104 @@
+/* Keep the outgoing frame behind the incoming one until the art loads. */
+.scene .scene-out,.scene .scene-in {position:absolute;inset:0}
+.scene .scene-out {animation:none}
+.projector-loading {text-align:center;color:#ffced4;font-size:14px}
+.projector-loading:before {
+  content:"";display:block;width:84px;height:28px;margin:0 auto 12px;
+  border-block:4px dashed #08090d;
+  background:repeating-linear-gradient(90deg,#ff304f 0 18px,#250910 18px 21px)
+}
+@media screen and (prefers-reduced-motion:no-preference){
+  :root {--cut:cubic-bezier(.18,.82,.22,1)}
+  /* Two masks retract around the horizontal center of the screen. */
+  .screen-aperture {position:fixed;inset:0;z-index:46;pointer-events:none;overflow:hidden;animation:clear-gate .51s forwards}
+  .screen-aperture:before,.screen-aperture:after {
+    content:"";position:absolute;inset:0 0 50%;background:#08090d;
+    box-shadow:0 1px 0 #ff805d99,0 4px 24px #ff304f40;
+    animation:open-gate .5s var(--cut) both
+  }
+  .screen-aperture:after {inset:50% 0 0;--exit:102%;box-shadow:0 -1px 0 #ff805d99,0 -4px 24px #ff304f40}
+  @keyframes open-gate {to{transform:translateY(var(--exit,-102%))}}
+  @keyframes clear-gate {to{visibility:hidden}}
+  .projector-loading:before {animation:film-feed .7s steps(7) infinite}
+  @keyframes film-feed {to{background-position:21px 0}}
+  .scene .scene-in:not([data-ready]) {opacity:0;animation:none}
+  .scene .scene-in[data-ready] {animation:splice .85s var(--cut),zoom var(--duration) linear forwards}
+  @keyframes splice {
+    from{clip-path:polygon(0 0,0 0,0 100%,0 100%);opacity:.55}
+    to{clip-path:polygon(0 0,115% 0,100% 100%,0 100%);opacity:1}
+  }
+  .marquee .brand:hover svg,.brand:focus-visible svg {animation:clap .5s var(--cut)}
+  @keyframes clap {35%{rotate:-16deg;scale:1.12}65%{rotate:6deg}}
+  .marquee .toggle svg,.mark-film[aria-pressed=true] svg,.seat-chips button,
+  .booking .seat-grid [aria-pressed=true],.days [aria-pressed=true],.date-strip [aria-pressed=true] {animation:punch .38s var(--cut)}
+  @keyframes punch {0%{scale:.78}52%{scale:1.09}}
+  .planner h1,.wallet h1,.booking h1,.night h1,.shelf header h2,.admin-workspace> :first-child {
+    animation:unmask .61s var(--cut)
+  }
+  @keyframes unmask {from{clip-path:inset(0 100% 0 0);translate:-12px 0}to{clip-path:inset(0)}}
+  @supports (animation-timeline:view()){
+    .shelf header h2,.flat-wall button {
+      animation:unmask linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 95%
+    }
+    .stage .billing {
+      animation:roll-credits linear both;
+      animation-timeline:view();
+      animation-range:exit 0% exit 100%
+    }
+    @keyframes roll-credits {to{translate:0 -9%;opacity:.25}}
+  }
+  .show-row,.comparison article,.admin-workspace tbody tr {animation:line-up .45s var(--cut) backwards}
+  :is(.show-row,.comparison article,.admin-workspace tbody tr):nth-of-type(2){animation-delay:55ms}
+  :is(.show-row,.comparison article,.admin-workspace tbody tr):nth-of-type(3){animation-delay:110ms}
+  :is(.show-row,.admin-workspace tbody tr):nth-of-type(n+4){animation-delay:150ms}
+  @keyframes line-up {from{opacity:0;translate:18px 0}}
+  .match-bar,.seat-plan,.trailer-dialog[open] {animation:screen-up .45s var(--cut)}
+  @keyframes screen-up {from{opacity:0;scale:.94;translate:0 20px}}
+  .trailer-dialog[open]::backdrop {animation:dim-lights .3s ease-out}
+  @keyframes dim-lights {from{opacity:0}}
+  .seat-grid button,.mark-film,.show-times button,.map-switch button,.days button,
+  .date-strip button,.night-tabs button,.show-row,.admin-workspace tbody tr {
+    transition:background-color .24s,border-color .24s,color .24s,scale .2s
+  }
+  :is(.seat-grid,.date-strip,.days,.transport,.map-switch,.show-times,.night-tabs) button:active:not(:disabled),
+  .ticket-link:active,.mark-film:active,.clips button:active {scale:.94}
+  .ticket-link,.actions .buy,.booking .pay,.marquee .login {
+    position:relative;overflow:hidden;transition:background-color .23s,box-shadow .32s,translate .26s var(--cut),scale .18s
+  }
+  :is(.ticket-link,.actions .buy,.booking .pay,.marquee .login):after {
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(110deg,transparent 30%,#ffffff40 50%,transparent 70%);transform:translateX(-110%)
+  }
+  :is(.ticket-link,.actions .buy,.booking .pay,.marquee .login):is(:hover,:focus-visible):not(:disabled):after {animation:glint .62s ease-out}
+  @keyframes glint {to{transform:translateX(110%)}}
+  .credits a,.night-entry svg,.return-link svg,.shelf header a svg,.ticket-link svg,.clips svg,.cast img {transition:translate .3s var(--cut),scale .3s,color .3s}
+  .credits a:hover {translate:0 -3px;color:white}
+  .return-link:hover svg {translate:-4px 0}
+  .night-entry:hover svg,.shelf header a:hover svg,.ticket-link:hover svg {translate:4px 0}
+  .clips button:hover svg,.cast li:hover img {scale:1.12}
+  @media(hover:hover){
+    .ticket-link:hover,.booking .pay:enabled:hover,.marquee .login:hover {translate:0 -2px;box-shadow:0 7px 26px #ff304f38}
+    .show-row:hover,.admin-workspace tbody tr:hover {background-color:#ffffff08}
+    .seat-grid button:enabled:hover {scale:1.1}
+  }
+  @media(min-width:961px){
+    .marquee nav:has([aria-current])::before {
+      content:"";position:absolute;pointer-events:none;left:0;top:4px;bottom:4px;
+      width:var(--tab-width);transform:translateX(var(--tab-x));background:#ffffff24;
+      border-radius:32px;box-shadow:inset 0 -2px #ff4560;
+      transition:transform .44s var(--cut),width .35s var(--cut)
+    }
+    .marquee nav a[aria-current] {background:transparent}
+  }
+  @media(min-width:961px) and (max-width:1190px){
+    .marquee nav {position:relative;left:auto}
+  }
+  @media(max-width:960px){
+    .marquee nav.expanded a {animation:line-up .32s var(--cut) backwards}
+    .marquee nav.expanded a:nth-child(2){animation-delay:40ms}
+    .marquee nav.expanded a:nth-child(3){animation-delay:80ms}
+    .marquee nav.expanded a:nth-child(n+4){animation-delay:120ms}
+  }
+}
