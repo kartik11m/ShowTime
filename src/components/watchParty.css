@@ -1,0 +1,48 @@
+.wp{border:1px solid #ffffff20;background:radial-gradient(ellipse at left top,#63213570,transparent 65%),#12121b;border-radius:20px;margin-bottom:18px;overflow:hidden}
+.wp-head,.wp-row{display:flex;align-items:center;gap:10px;padding:14px 18px}
+.wp-head>svg{color:#ff788b;flex-shrink:0}
+.wp small{display:block;color:#c9c4ce;font-size:12px}
+.wp button{display:grid;place-items:center;min-height:38px;min-width:38px;padding:6px 10px;border-radius:13px;background:#ffffff0d;font-size:14px;transition:transform .22s,background .22s}
+.wp button:hover{background:#ffffff22;transform:translateY(-2px)}
+.wp button:active{transform:scale(.91)}
+.wp-head button,.wp-row:not(.wp-react) button:first-child{background:#eb4059;color:white;font-weight:600;padding-inline:16px}
+.wp-head button{margin-left:auto}
+.wp-head button:hover,.wp-row:not(.wp-react) button:first-child:hover{background:#d53550}
+.wp-body{animation:wp-open .45s ease-out}
+.wp-stage,.wp-video{position:relative}
+.wp-video{aspect-ratio:16/9;background:black}
+.wp-status,.wp-float{position:absolute;inset:0;overflow:hidden}
+.wp-status{display:flex;gap:12px;justify-content:center;align-items:center;background:#080811e8;font-size:14px}
+.wp .wp-audio{position:absolute;right:12px;bottom:12px;background:#12121bcc}
+.wp-float{pointer-events:none}
+.wp-float span{position:absolute;bottom:0;font-size:32px;text-align:center;animation:wp-rise 2.8s ease-out forwards}
+.wp-float small{color:white;border-radius:12px;background:#000b;padding:2px 9px;max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wp-row{gap:6px;flex-wrap:wrap}
+.wp-head>div{min-width:0;overflow-wrap:anywhere}
+.wp-head button{flex-shrink:0}
+.wp-picker,.wp p[role=alert]{padding:8px 16px 14px}
+.wp-picker>div{display:flex;gap:10px;overflow-x:auto;padding:10px 2px;scroll-snap-type:x proximity}
+.wp .wp-picker button[aria-pressed]{display:block;flex:0 0 104px;min-width:0;padding:4px;background:transparent;text-align:left;scroll-snap-align:start}
+.wp-picker img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px}
+.wp-picker span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:5px 3px;font-size:13px}
+.wp-picker button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ff6882;color:#ff8798}
+.wp-react{border-top:1px solid #ffffff14}
+.wp-react button{font-size:21px}
+.wp-react button:last-of-type{background:#ffc96921}
+.wp-meter{margin-left:auto;min-width:76px;width:25%}
+.wp-meter div{height:5px;background:#ffffff17;border-radius:6px;margin-top:5px}
+.wp-meter i{display:block;height:100%;border-radius:6px;background:#ffcf73;transition:width .45s ease}
+@keyframes wp-open{from{opacity:0;transform:translateY(-10px)}}
+@keyframes wp-rise{0%{opacity:0;transform:scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(12px,-145px) rotate(9deg)}}
+@media(max-width:540px){
+ .wp-head,.wp-row{padding:10px;gap:4px}
+ .wp-head>svg{display:none}
+ .wp button,.wp-head button,.wp-row:not(.wp-react) button:first-child{min-width:34px;padding-inline:7px;font-size:12px}
+ .wp-react button{font-size:18px}
+ .wp small{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .wp *,.wp button:hover,.wp button:active{animation:none;transition:none;transform:none}
+ .wp-float span{animation:none;display:none}
+ .wp-float span:last-child{display:block}
+}
