@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useAppContext } from '../context/AppContext'
 
 // Share the iframe API with Watch Party without replacing its global ready callback.
-function loadPlayer(signal){
+export function loadPlayer(signal){
   if(window.YT?.Player) return Promise.resolve(window.YT.Player)
   let script=document.querySelector('script[src="https://www.youtube.com/iframe_api"]')
   if(!script){
