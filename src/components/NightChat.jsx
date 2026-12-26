@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { MessageCircle, Send, SmilePlus, X } from 'lucide-react'
+import {createPortal} from 'react-dom'
 
 const emojiList=['👍','❤️','😂','🍿','🔥','😮']
 
@@ -12,6 +13,16 @@ export default function NightChat({api,path,data,refresh,onParty}){
   const [busy,setBusy]=useState(false)
   const [picker,setPicker]=useState(null)
   const [opened,setOpened]=useState(false)
+  const [stage,setStage]=useState(null)
+  useEffect(()=>{
+    function sync(){
+      const el=document.fullscreenElement
+      setStage(el?.matches('.watch-screen')?el:null)
+      setOpened(false)
+    }
+    document.addEventListener('fullscreenchange',sync)
+    return ()=>document.removeEventListener('fullscreenchange',sync)
+  },[])
   const [unread,setUnread]=useState(0)
   const list=useRef(null)
   const stick=useRef(true)
@@ -30,7 +41,7 @@ export default function NightChat({api,path,data,refresh,onParty}){
         if(controller.signal.aborted) return
         if(result.revision>latest.current) refresh()
         if(result.cursor!==cursor) setMessages(result.messages)
-        onParty({...result.party,latest:result.serverTime,offset:result.serverTime-Date.now()})
+        onParty({...result.party,game:result.game,latest:result.serverTime,offset:result.serverTime-Date.now()})
         cursor=result.cursor
         setStatus('Live')
         retry=setTimeout(listen,90)
@@ -62,7 +73,7 @@ export default function NightChat({api,path,data,refresh,onParty}){
       el.scrollTop=el.scrollHeight
       setUnread(0)
     }else if(fresh && last.author!==me.key) setUnread(n=>n+1)
-  },[messages,opened,me.key,status])
+  },[messages,opened,me.key,status,stage])
 
   useEffect(()=>{
     if(!opened) return
@@ -74,7 +85,7 @@ export default function NightChat({api,path,data,refresh,onParty}){
     function close(e){if(e.key==='Escape') setOpened(false)}
     document.addEventListener('keydown',close)
     const wide=matchMedia('(min-width:961px)')
-    const dismiss=()=>{if(wide.matches) setOpened(false)}
+    const dismiss=()=>{if(wide.matches && !stage) setOpened(false)}
     wide.addEventListener('change',dismiss)
     return ()=>{
       document.body.style.overflow=originalOverflow
@@ -82,7 +93,7 @@ export default function NightChat({api,path,data,refresh,onParty}){
       document.removeEventListener('keydown',close)
       old?.focus()
     }
-  },[opened])
+  },[opened,stage])
 
   async function post(payload){
     if(busy) return
@@ -98,12 +109,12 @@ export default function NightChat({api,path,data,refresh,onParty}){
   }
   const react=(m,emoji)=>post({messageId:m._id,emoji:m.reactions?.[me.key]===emoji?null:emoji})
 
-  return <>
-    <button ref={trigger} className="chat-launch" aria-expanded={opened} onClick={()=>setOpened(true)}>
+  const chat=<>
+    <button ref={trigger} className="chat-launch" aria-expanded={opened} onClick={()=>setOpened(v=>!v)}>
       <MessageCircle size={18}/>Chat {unread>0 && <b>{unread}</b>}
     </button>
-    {opened && <button className="chat-shade" aria-label="Dismiss chat" onClick={()=>setOpened(false)}/>}
-    <aside role={opened?'dialog':undefined} aria-modal={opened || undefined} ref={panel} tabIndex={-1} className={'night-chat'+(opened?' open-chat':'')} aria-label="Room chat">
+    {opened && !stage && <button className="chat-shade" aria-label="Dismiss chat" onClick={()=>setOpened(false)}/>}
+    <aside role={opened?'dialog':undefined} aria-modal={(opened && !stage) || undefined} ref={panel} tabIndex={-1} className={'night-chat'+(opened?' open-chat':'')} aria-label="Room chat">
       <header><strong><MessageCircle size={18}/>Room chat</strong>
         <span data-live={status==='Live'}>{status}</span>
         <button className="chat-close" aria-label="Close chat" onClick={()=>setOpened(false)}><X size={20}/></button>
@@ -148,4 +159,5 @@ export default function NightChat({api,path,data,refresh,onParty}){
       <small>Last 80 messages · {draft.length}/500</small>
     </aside>
   </>
+  return stage?createPortal(chat,stage):chat
 }
