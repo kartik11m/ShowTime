@@ -1,10 +1,11 @@
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {useClerk,useUser} from '@clerk/clerk-react'
 import {useLocation,useNavigate} from 'react-router-dom'
-import {ArrowRight,Check,Minus,Plus,Popcorn,ShoppingBag,Trash2,X} from 'lucide-react'
+import {ArrowRight,Minus,Plus,Popcorn,ShoppingBag,Trash2,X} from 'lucide-react'
 import {useAppContext} from '../context/AppContext'
 import SnackArt from '../components/SnackArt'
-import './snacks.css'
+import {Product} from '../components/SnackProduct'
+import {PickupSettings} from '../components/PickupAlerts'
 
 const money=cents=>'$'+(cents/100).toFixed(2)
 const storage='showtime.counter'
@@ -12,33 +13,13 @@ const statusLabel={paid:'Preparing',ready:'Ready for pickup',collected:'Collecte
 function loadTray(){
   try{return JSON.parse(sessionStorage.getItem(storage)) || {}}catch{return {}}
 }
-function Product({item,cart,change}){
-  const sizes=Object.keys(item.variants)
-  const [size,setSize]=useState(sizes[0])
-  const sku=item.id+'-'+size
-  const quantity=cart[sku] || 0
-  const saving={duo:200,solo:100}[item.id]
-  return <article className={'sn-card sn-'+item.id}>
-    <div className="sn-picture"><SnackArt id={item.id}/>{saving && <b>Save {money(saving)}</b>}</div>
-    <div className="sn-body">
-      <h3>{item.name}</h3><p>{item.description}</p>
-      {sizes.length>1 && <div className="sn-sizes">{sizes.map(s=><button key={s} aria-pressed={s===size} onClick={()=>setSize(s)}>{s}</button>)}</div>}
-      <div className="sn-price"><strong>{money(item.variants[size])}</strong>
-        <button disabled={quantity>=10} onClick={()=>change(sku,1)} aria-label={'Add '+item.name+' '+size}>
-          {quantity?<Check size={16}/>:<Plus size={16}/>}{quantity?quantity+' added':'Add'}
-        </button>
-      </div>
-    </div>
-  </article>
-}
-
 function OrderList({orders,staff,update,busy}){
-  return <div className="sn-orders">{orders.map(order=><article key={order._id}>
+  return <div className="sn-orders">{orders.map(order=><article key={order._id} data-stage={order.status}>
     <div className="sn-line"><strong>{statusLabel[order.status]}</strong><b>{money(order.total)}</b></div>
     <small>{new Date(order.paidAt).toLocaleString()}</small>
     <h3>{order.code}</h3>
     {order.items.map(i=><div key={i.sku}>{i.quantity} × {i.name}</div>)}
-    {staff?<button className="sn-check" disabled={busy} onClick={()=>update(order)}>
+    {staff && order.status!=='collected'?<button className="sn-check" disabled={busy} onClick={()=>update(order)}>
       {order.status==='paid'?'Mark ready':'Confirm collection'}</button>:
       order.status!=='collected' && <p>Show this code at the popcorn counter when ready.</p>}
   </article>)}</div>
@@ -46,10 +27,11 @@ function OrderList({orders,staff,update,busy}){
 
 export default function Snacks({staff=false}){
   const {user}=useUser()
-  return <Counter key={user?.id || 'guest'} staff={staff}/>
+  const code=useLocation().hash.slice(1)
+  return <Counter key={(user?.id || 'guest')+code} staff={staff} code={staff?code:''}/>
 }
 
-function Counter({staff}){
+function Counter({staff,code}){
   const {axios,getToken}=useAppContext()
   const {user,isLoaded}=useUser()
   const {openSignIn}=useClerk()
@@ -61,7 +43,8 @@ function Counter({staff}){
   const [tray,setTray]=useState(loadTray)
   const [orders,setOrders]=useState(null)
   const [confirmed,setConfirmed]=useState(false)
-  const [history,toggle]=useState(!!order)
+  const [history,toggle]=useState(!!order || new URLSearchParams(search).has('orders'))
+  useEffect(()=>{if(new URLSearchParams(search).has('orders')) toggle(true)},[search])
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   const [syncError,setSyncError]=useState('')
@@ -101,7 +84,7 @@ function Counter({staff}){
     let active=true,timer
     async function sync(){
       try{
-        const data=await api(staff?'queue':'orders'+(order && !confirmed?'?order='+encodeURIComponent(order):''))
+        const data=await api(staff?'queue'+(code?'?code='+encodeURIComponent(code):''):'orders'+(order && !confirmed?'?order='+encodeURIComponent(order):''))
         if(!active) return
         setSyncError('')
         setOrders(data.orders)
@@ -114,7 +97,7 @@ function Counter({staff}){
     }
     sync()
     return ()=>{active=false;clearTimeout(timer)}
-  },[api,staff,history,order,confirmed,user,revision])
+  },[api,staff,history,order,confirmed,user,revision,code])
 
   function change(sku,delta){
     setError('')
@@ -153,11 +136,18 @@ function Counter({staff}){
     {!user && isLoaded?<button className="sn-check" onClick={()=>openSignIn({forceRedirectUrl:location.href})}>Sign in to see orders</button>:
     !orders?<p>Loading orders…</p>:<>
       {order && !confirmed && !syncError && <p role="status">Checking payment with Stripe…</p>}
-      {!orders.length && !order && <p>No {staff?'active':'paid'} orders yet.</p>}
+      {!orders.length && !order && <p>{code?'Pickup code not found.':staff?'No active orders yet.':'No paid orders yet.'}</p>}
       <OrderList orders={orders} staff={staff} update={update} busy={busy}/>
     </>}
   </>
-  if(staff) return <section className="snacks sn-staff"><h2>Snack orders</h2>{receipts}</section>
+  if(staff) return <section className="snacks sn-staff">
+    <header className="sn-banner">
+      <div><small><Popcorn size={17}/> Cinema counter</small><h1>{code?'Verify pickup':'Snack orders'}</h1>
+      {orders && !code && <p>{orders.filter(o=>o.status==='paid').length} preparing · {orders.filter(o=>o.status==='ready').length} ready for pickup</p>}</div>
+      <SnackArt id="duo"/>
+    </header>
+    {code && <button className="underline" onClick={()=>navigate('/admin/snacks')}>All snack orders</button>}
+    {receipts}</section>
   return <main className="snacks sn-page">
     <header className="sn-banner">
       <div><small><Popcorn size={17}/>Cinema pickup</small>
@@ -170,6 +160,7 @@ function Counter({staff}){
       <button onClick={()=>{toggle(!history);if(order) navigate('/snacks',{replace:true})}}>
         {history?<X size={17}/>:<ShoppingBag size={17}/>} {history?'Close orders':'My orders'}</button>
     </div>
+    <PickupSettings/>
     {history && <section className="sn-history"><h2>{confirmed?'Payment confirmed':'My orders'}</h2>{receipts}</section>}
     {search.includes('cancelled=1') && <p role="status">Checkout cancelled. Your tray is saved.</p>}
     {!catalog ? <p role="status">{error || 'Opening the snack bar…'} {error && <button onClick={()=>{setError('');reload(x=>x+1)}}>Retry</button>}</p>:
