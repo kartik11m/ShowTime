@@ -7,6 +7,7 @@ export default function Footer() {
     <Link to="/showtimes">Showtimes</Link>
     <Link to="/compare">Compare films</Link>
     <Link to="/night">Movie night</Link>
+    <Link to="/watch">Watch rooms</Link>
     <Link to="/#trailers" onClick={()=>document.getElementById('trailers')?.scrollIntoView()}>Trailers</Link>
     <span>© {new Date().getFullYear()} ShowTime</span>
   </footer>
