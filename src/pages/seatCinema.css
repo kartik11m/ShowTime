@@ -1,0 +1,43 @@
+.reference-cinema{color:#f9f3fb;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);gap:12px;background:#121019;border:1px solid #ffffff20;border-radius:22px;padding:12px;overflow:hidden}
+.reference-stage{position:relative;grid-row:span 4;min-height:440px;overflow:hidden;border-radius:16px;background:#08060d}
+.reference-stage canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
+.reference-brand,.reference-hint,.reference-full,.reference-controls,.reference-angles{position:absolute;z-index:1;background:#15101fe8;color:#fff;border:1px solid #ffffff28;border-radius:20px;padding:8px 12px}
+.reference-brand{top:12px;left:12px;font-weight:800;font-size:12px;letter-spacing:.09em;color:#ffbd83}
+.reference-brand span{color:#e8dbe9;letter-spacing:0;font-weight:500}
+.reference-full{right:12px;top:12px;cursor:pointer}
+.reference-hint{bottom:12px;right:12px;font-size:11px;pointer-events:none}
+.reference-angles,.reference-controls{left:12px;bottom:12px;display:flex;gap:4px;align-items:center}
+.reference-cinema button{cursor:pointer}
+.reference-angles button,.reference-controls button,.reference-insight button{border:0;border-radius:18px;color:#eee;background:#34263c;padding:7px 10px;font-size:12px}
+.reference-angles button[aria-pressed=true],.reference-controls button:hover,.reference-insight button{background:#ffc486;color:#291625}
+.reference-cinema button:disabled{opacity:.45;cursor:default}
+.reference-map-head{display:flex;justify-content:space-between;align-items:center;padding:8px 4px}
+.reference-map-head span,.reference-insight span{font-size:12px;color:#c4b8cd}
+.reference-screen-line{text-align:center;font-size:10px;letter-spacing:.23em;color:#ffd39b;border-top:3px solid #d89b72;border-radius:50% 50% 0 0;padding:5px}
+.reference-map{display:grid;gap:4px;align-content:center;padding:8px 4px}
+.reference-row{display:grid;grid-template-columns:18px repeat(9,minmax(0,1fr));gap:4px;align-items:center}
+.reference-row b{font-size:11px;color:#bdacc9}
+.reference-row button{min-width:0;aspect-ratio:1.12;border:1px solid #e54d7077;background:linear-gradient(#a32a48,#652039);color:#ffe3e9;border-radius:5px;font-size:10px;padding:0}
+.reference-row button.aisle{margin-left:3px}
+.reference-row button.taken{background:#35313e;color:#9b91a6;border-color:#494253}
+.reference-row button.selected,.reference-row button:hover,.reference-row button:focus-visible{background:#ffbb69;color:#231320;outline:1px solid #ffe0ac}
+.reference-insight{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px;background:#21192c;border-radius:14px}
+.reference-insight div{display:grid;gap:3px;flex:1}
+.reference-insight small{color:#ffca8c;letter-spacing:.08em}
+.reference-mini{width:90px;height:65px;border:1px solid #eab77a66;border-radius:8px;object-fit:cover}
+.reference-cinema:fullscreen{display:flex;background:#08060d;padding:0;border:0;border-radius:0}
+.reference-cinema:fullscreen .reference-stage{width:100%;height:100%;min-height:0}
+.reference-cinema:fullscreen>.reference-map,.reference-cinema:fullscreen>.reference-map-head,.reference-cinema:fullscreen>.reference-screen-line,.reference-cinema:fullscreen>.reference-insight{display:none}
+.reference-cinema:fullscreen .reference-hint{bottom:20px}
+@media(max-width:850px){
+ .reference-cinema{grid-template-columns:1fr}
+ .reference-stage{grid-row:auto;min-height:300px;height:42svh}
+ .reference-row button{aspect-ratio:1.6}
+ .reference-hint{display:none}
+}
+.reference-loading{position:absolute;top:50%;left:40%;color:white}
+.reference-cinema:fullscreen .reference-stage{flex:1}
+.screen-trailer-controls{position:absolute;z-index:2;top:52px;left:12px;display:flex;align-items:center;gap:5px;color:#e9dcea;font-size:12px}
+.screen-trailer-controls button,.screen-trailer-controls a,.screen-trailer-controls span{display:flex;align-items:center;gap:5px;padding:7px 10px;background:#21172be8;border:1px solid #ffffff30;border-radius:18px}
+.screen-trailer-controls button{cursor:pointer;color:white}
+
