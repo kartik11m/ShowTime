@@ -5,6 +5,7 @@ import { useAppContext } from '../context/AppContext'
 import { artwork, fallbackImage } from '../lib/artwork'
 import { filterTimes, joinSchedule, localDay } from '../lib/planner'
 import isoTimeFormat from '../lib/isoTimeFormat'
+import {WaitButton} from '../components/SocialPulse'
 
 export default function Showtimes(){
   const {shows,screenings,catalogState,fetchShows}=useAppContext()
@@ -61,7 +62,7 @@ export default function Showtimes(){
           <div><b>{isoTimeFormat(r.start)}</b><p>Ends ~{isoTimeFormat(r.end)}{localDay(r.end)!==day?' next day':''}</p></div>
           <div><b>{import.meta.env.VITE_CURRENCY}{Number(r.price).toFixed(2)}</b><p>{r.remaining} seats left</p></div>
           {r.remaining>0 ? <Link className="ticket-link" to={'/movies/'+r.movieId+'/'+new Date(r.start).toISOString().slice(0,10)}
-            state={{showId:r.showId,fromSchedule:true}}>Seats <ArrowRight size={16}/></Link> : <span>Sold out</span>}
+            state={{showId:r.showId,fromSchedule:true}}>Seats <ArrowRight size={16}/></Link> : <WaitButton show={r.showId}/>}
         </article>)}
       </>}
   </main>
