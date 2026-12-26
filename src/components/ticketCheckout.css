@@ -1,0 +1,15 @@
+.tc-dialog {margin:auto;width:min(940px,96vw);height:min(90dvh,900px);background:#0e0f16;color:white;border:1px solid #ffffff25;border-radius:22px;overflow:hidden}
+.tc-dialog[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.tc-dialog::backdrop {background:#03040acc;backdrop-filter:blur(10px)}
+body:has(.tc-dialog[open]) {overflow:hidden}
+.tc-title,.tc-scroll,.tc-summary {min-width:0;padding:16px clamp(12px,3vw,28px)}
+.tc-title,.tc-summary {background:#191923}
+.tc-scroll,.tc-items {overflow:auto;overscroll-behavior:contain}
+.tc-dialog .sn-tools {margin:0 0 14px}
+.tc-dialog .sn-picture svg {max-height:140px}
+.tc-items {max-height:16dvh;margin-bottom:10px;font-size:14px}
+.tc-summary>.sn-check {margin-bottom:0}
+@media(prefers-reduced-motion:no-preference){
+  .tc-dialog[open] {animation:screen-up .38s ease-out}
+  .tc-dialog[open]::backdrop {animation:dim-lights .3s}
+}
