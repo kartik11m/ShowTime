@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Eye, X } from 'lucide-react'
+import { ArrowLeft, Eye, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAppContext } from '../context/AppContext'
 import { dummyShowsData } from '../assets/assets'
 import isoTimeFormat from '../lib/isoTimeFormat'
 import { seats } from '../lib/seats'
 import Auditorium from '../components/Auditorium'
+import TicketCheckout from '../components/TicketCheckout'
 import './seats.css'
 
 const demoTaken=['A3','A4','B6','C5','C6','D1','D2','E7','F3','F4','H8','J5']
@@ -63,13 +64,23 @@ function Room({id,date,preview}) {
   useEffect(()=>{
     if(preview || !time) return
     const controller=new AbortController()
-    axios.post('/api/booking/seats/'+time.showId,{}, {signal:controller.signal,timeout:10000})
+    let loaded=false
+    const check=()=>axios.post('/api/booking/seats/'+time.showId,{}, {signal:controller.signal,timeout:9000})
       .then(({data})=>{
         if(controller.signal.aborted) return
+        if(!data.success && data.message==='Screening unavailable'){
+          setError('Screening cancelled. Select another time.')
+          setSelected([])
+          return
+        }
         if(!data.success || !Array.isArray(data.occupiedSeats)) throw new Error()
+        loaded=true
         setOccupied(data.occupiedSeats)
-      }).catch(()=>{if(!controller.signal.aborted) setError('Cannot check seat availability.')})
-    return ()=>controller.abort()
+        setSelected(prev=>prev.some(s=>data.occupiedSeats.includes(s))?prev.filter(s=>!data.occupiedSeats.includes(s)):prev)
+      }).catch(()=>{if(!loaded && !controller.signal.aborted) setError('Cannot check seat availability.')})
+    check()
+    const timer=setInterval(()=>{if(!document.hidden && loaded) check()},10000)
+    return ()=>{controller.abort();clearInterval(timer)}
   },[axios,preview,time,retry])
 
   useEffect(()=>{
@@ -92,12 +103,12 @@ function Room({id,date,preview}) {
     if(!selected.includes(seat) && selected.length>=5) return toast('Choose up to five seats',{id:'seat-limit'})
     setSelected(old=>old.includes(seat) ? old.filter(s=>s!==seat) : [...old,seat])
   }
-  async function checkout(){
+  async function checkout(extras){
     if(preview || sending || !selected.length || !occupied || !time) return
     if(!user) return toast.error('Sign in to book tickets')
     setSending(true)
     try {
-      const {data}=await axios.post('/api/booking/create',{showId:time.showId,selectedSeats:selected},
+      const {data}=await axios.post('/api/booking/create',{showId:time.showId,expectedTime:time.time,expectedPrice:time.price,selectedSeats:selected,...extras},
         {headers:{Authorization:'Bearer '+await getToken()}})
       if(data.success && data.url) {
         window.location.assign(data.url)
@@ -157,8 +168,8 @@ function Room({id,date,preview}) {
             {!failed && !view && <button disabled={!selected.length} onClick={()=>{setMode('3D');setView(selected.at(-1))}}>
               <Eye size={17}/>View from seat</button>}
             {preview && selected.length>0 && <Link className="ticket-link" to={back+'/ticket'} state={{seats:selected}}>Preview ticket</Link>}
-            {!preview && <button disabled={!selected.length || sending} className="pay" onClick={checkout}>
-              {sending ? 'Opening checkout…' : 'Checkout'}<ArrowRight size={16}/></button>}
+            {!preview && <TicketCheckout key={time?.showId} seats={selected} price={time?.price}
+              busy={sending} checkout={checkout} lobby={state?.tray}/>}
           </div>
         </div>
         {view && selected.length>1 && <p>Choose a seat number to compare views.</p>}
