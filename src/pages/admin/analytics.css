@@ -1,0 +1,28 @@
+.box-office{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:16px;margin-bottom:20px;font-variant-numeric:tabular-nums}
+.box-office section{min-width:0;background:#12131c;border:1px solid #ffffff17;border-radius:18px;padding:clamp(14px,2vw,26px)}
+.box-office section:first-child{background:radial-gradient(ellipse at 20% 110%,#51162b,transparent 65%),#12131c}
+.box-office header,.sales-axis,.box-office article{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.box-office header button,.box-office select{padding:7px 10px;font-size:13px;border-radius:7px;color:#bcc1d1;cursor:pointer}
+.box-office select,.box-office header [aria-pressed=true]{background:#292a37;color:white}
+.box-office strong{display:block;font-size:clamp(30px,3vw,46px);letter-spacing:-.04em;margin-top:14px;overflow-wrap:anywhere}
+.box-office p,.sales-axis{color:#aeb1c3;font-size:13px}
+.sales-bars{height:150px;display:flex;margin:20px 0 6px;background:repeating-linear-gradient(#ffffff12 0 1px,transparent 1px 25%)}
+.sales-bars button{flex:1;display:flex;justify-content:center;align-items:end;cursor:pointer}
+.sales-bars i{width:72%;max-width:46px;background:linear-gradient(#ff536f,#b51b4377);border-radius:5px 5px 0 0;transform-origin:bottom}
+.sales-bars [aria-pressed=true] i{background:linear-gradient(#ffe0a6,#ff3659);box-shadow:0 0 22px #ff385542}
+.box-office output{display:block;margin-top:14px;font-size:14px;color:#ffe1b5}
+.box-office h2{font-size:21px;font-weight:600}
+.box-office article{border-top:1px solid #ffffff17;padding:14px 0;overflow-wrap:anywhere}
+.box-office article div{min-width:0;flex:1}
+.box-office article b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.box-office h2+p{margin:4px 0 18px}
+.sales-live:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#66ebbb;margin-right:8px}
+@media(max-width:1050px){.box-office{grid-template-columns:100%}}
+@media(prefers-reduced-motion:no-preference){
+.sales-bars i{animation:bar-rise .55s cubic-bezier(.22,1,.36,1) backwards;transition:height .55s,box-shadow .3s}
+.box-office strong,.box-office article{animation:sales-in .4s ease-out}
+.sales-live:before{animation:sales-pulse 2s infinite}
+@keyframes bar-rise{from{transform:scaleY(0)}}
+@keyframes sales-in{from{opacity:0;transform:translateY(7px)}}
+@keyframes sales-pulse{to{box-shadow:0 0 0 7px #66ebbb00}from{box-shadow:0 0 0 0 #66ebbb55}}
+}
