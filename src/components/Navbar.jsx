@@ -45,6 +45,7 @@ export default function Navbar() {
       <NavLink to="/showtimes" onClick={close}>Showtimes</NavLink>
       <NavLink to="/snacks" onClick={close}>Snacks</NavLink>
       <NavLink to="/night" onClick={close}>Movie night</NavLink>
+      <NavLink to="/friends" onClick={close}>Friends</NavLink>
       {user && <NavLink to="/my-bookings" onClick={close}>Tickets</NavLink>}
       {favoriteMovies.length > 0 && <NavLink to="/favourite" onClick={close}>Favorites</NavLink>}
     </nav>
