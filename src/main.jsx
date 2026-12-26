@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import PickupAlerts from './components/PickupAlerts'
 import {BrowserRouter} from 'react-router-dom'
 import { ClerkProvider } from '@clerk/clerk-react'
 import { AppProvider } from './context/AppContext.jsx'
@@ -15,7 +16,7 @@ createRoot(document.getElementById('root')).render(
 <ClerkProvider publishableKey={PUBLISHABLE_KEY}>
   <BrowserRouter>
     <AppProvider>
-      <App />
+      <PickupAlerts><App /></PickupAlerts>
     </AppProvider>
   </BrowserRouter>,
 </ClerkProvider>
