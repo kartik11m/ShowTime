@@ -147,7 +147,7 @@ function Room({id}){
     try{
       if(action==='checkout'){
         const result=await api('booking/create',{roomId:id,revision:data.revision,
-          showId:data.screening.id,selectedSeats:data.members.map(m=>m.seat)})
+          showId:data.screening.id,expectedTime:data.screening.time,expectedPrice:data.screening.price,selectedSeats:data.members.map(m=>m.seat),...value})
         window.location.assign(result.url)
         return
       }
