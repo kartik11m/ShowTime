@@ -61,7 +61,7 @@ const {user} = useAppContext();
         <Route path='/favourite' element={<Favourite/>}/>
         <Route path='/admin/*' element={user ? <Layout/> :(
           <div className='min-h-screen flex justify-center items-center'>
-            <SignIn fallbackRedirectUrl={'/admin'}/>
+            <SignIn fallbackRedirectUrl={pathname==='/admin/snacks'?location.href:'/admin'}/>
           </div>
         )}>
           <Route index element={<Dashboard/>}/>
@@ -69,6 +69,8 @@ const {user} = useAppContext();
           <Route path='add-shows' element={<AddShows/>}/>
           <Route path='list-shows' element={<ListShows/>}/>
           <Route path='list-bookings' element={<ListBookings/>}/>
+          <Route path='refunds' element={<Dashboard key="refunds" page="refunds"/>}/>
+          <Route path='collections' element={<Dashboard key="collections" page="collections"/>}/>
         </Route>
       </Routes>
       {!isAdminRoute && <Footer/>}
