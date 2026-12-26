@@ -47,6 +47,48 @@ export function createHall(canvas, onPick, onHover, onFailure) {
   const texture=new T.CanvasTexture(graphic)
   texture.colorSpace=T.SRGBColorSpace
   screen.material.map=texture
+  // Illuminated screen surround and aisle strips give the hall a clear depth cue.
+  const glow=new T.MeshBasicMaterial({color:0xffb65f})
+  function trim(x,y,z,w,h,d){
+    const strip=new T.Mesh(unit,glow)
+    strip.position.set(x,y,z)
+    strip.scale.set(w,h,d)
+    scene.add(strip)
+  }
+  for(const x of [-6.22,6.22]) trim(x,4.1,-7.72,.045,6.13,.045)
+  for(const y of [1.05,7.15]) trim(0,y,-7.72,12.45,.045,.045)
+  const bounce=new T.PointLight(0x78aaff,45,17)
+  bounce.position.set(0,4,-6)
+  scene.add(bounce)
+  let videoMap
+  const avatars=[]
+  function audience(state){
+    if(state.projection!==videoMap?.image){
+      videoMap?.dispose()
+      videoMap=state.projection?new T.VideoTexture(state.projection):undefined
+      if(videoMap)videoMap.colorSpace=T.SRGBColorSpace
+      screen.material.map=videoMap||texture
+      screen.material.color.set(videoMap?0xffffff:0xdbeaff)
+      screen.material.needsUpdate=true
+    }
+    avatars.forEach(a=>{a.visible=false})
+    state.audience?.forEach(({virtualSeat,color},i)=>{
+      const seat=seats.find(s=>s.id===virtualSeat)
+      if(!seat||seat.id===state.view)return
+      if(!avatars[i]){
+        const avatar=new T.Group()
+        const head=new T.Mesh(new T.SphereGeometry(.21,18,12),new T.MeshStandardMaterial({color:0xffd4b2}))
+        const body=new T.Mesh(new T.CapsuleGeometry(.24,.26,6,12),new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.35}))
+        head.position.y=1.39
+        body.position.y=.91
+        avatar.add(head,body)
+        scene.add(avatar)
+        avatars[i]=avatar
+      }
+      avatars[i].position.set(seat.x,seat.y,seat.z-.11)
+      avatars[i].visible=true
+    })
+  }
   for (const side of [-1,1]) {
     for(let i=0;i<12;i++){
       const z=-7.3+i*1.58
@@ -100,7 +142,7 @@ export function createHall(canvas, onPick, onHover, onFailure) {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const aim=new T.Vector3(), eye=new T.Vector3(), target=new T.Vector3()
   let frame, previous=0, view=null, zoom=1, rotation=0, selected=[], occupied=[], hovered=null
-  let fov=44, drag=null, first=true
+  let fov=44, drag=null, first=true, angle=0
   function draw(now) {
     frame=0
     const t=reduced.matches ? 1 : 1-Math.exp(-Math.min(64,now-previous)/115)
@@ -110,6 +152,12 @@ export function createHall(canvas, onPick, onHover, onFailure) {
     camera.fov+=(fov-camera.fov)*t
     camera.lookAt(aim)
     camera.updateProjectionMatrix()
+    if(videoMap){
+      const video=videoMap.image
+      const ratio=video.videoWidth/video.videoHeight||12/5.8
+      screen.scale.set(Math.min(12,ratio*5.8),Math.min(5.8,12/ratio),.04)
+      request()
+    }else screen.scale.set(12,5.8,.04)
     renderer.render(scene,camera)
     if(camera.position.distanceTo(eye)+aim.distanceTo(target)+Math.abs(camera.fov-fov)>.002) request()
   }
@@ -120,12 +168,12 @@ export function createHall(canvas, onPick, onHover, onFailure) {
     const seat=seats.find(s=>s.id===view)
     if(seat) {
       eye.set(seat.x,seat.y+1.28,seat.z-.06)
-      target.set(0,4.1,-7.86)
+      target.set(seat.x*.35,4.1,-7.86)
       fov=Math.max(64,T.MathUtils.radToDeg(2*Math.atan(1.28/camera.aspect)))
     } else {
       fov=44
       target.set(0,1.65,2.7)
-      const axis=new T.Vector3(Math.sin(rotation)*.63,.78,Math.cos(rotation)*.63).normalize()
+      const axis=new T.Vector3(Math.sin(rotation+angle)*.63,.78,Math.cos(rotation+angle)*.63).normalize()
       const right=new T.Vector3().crossVectors(camera.up,axis).normalize()
       const up=new T.Vector3().crossVectors(axis,right)
       let distance=0
@@ -196,7 +244,7 @@ export function createHall(canvas, onPick, onHover, onFailure) {
     if(!drag || !e.isPrimary) return
     if(!drag.moved){
       const id=pick(e)
-      if(id) onPick(id)
+      if(id && !occupied.includes(id)) onPick(id)
     }
     drag=null
   }
@@ -205,6 +253,8 @@ export function createHall(canvas, onPick, onHover, onFailure) {
   canvas.addEventListener('webglcontextlost',onFailure)
   return {
     update(state){
+      angle=state.angle||0
+      audience(state)
       selected=state.selected
       occupied=state.occupied
       view=state.view
@@ -217,6 +267,7 @@ export function createHall(canvas, onPick, onHover, onFailure) {
       compose()
     },
     dispose(){
+      videoMap?.dispose()
       observer.disconnect()
       cancelAnimationFrame(frame)
       canvas.removeEventListener('webglcontextlost',onFailure)
