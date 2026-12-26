@@ -1,0 +1,19 @@
+.club{max-width:1200px;margin:auto;padding:120px 5% 80px;color:#fff}
+.club header,.stamps,.plan-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.club header div{margin-right:auto}
+.club h1{font-size:clamp(40px,6vw,76px);font-weight:800;letter-spacing:-.06em}
+.club h2,.plan-card h3{font-size:24px;font-weight:700;margin:10px 0}
+.club small,.club strong,.plan-card small{color:#ffd596;font-weight:700;letter-spacing:.06em}
+.club p,.plan-card p{font-size:14px;color:#c7c7d9;margin:8px 0}
+.club-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.club section,.plan-card{margin:16px 0;padding:clamp(14px,3vw,28px);background:linear-gradient(125deg,#191929,#101018);border:1px solid #ffffff1f;border-radius:24px;overflow-wrap:anywhere;min-width:0}
+.club .club-id,.plan-card{background:radial-gradient(ellipse at top right,#72264366,transparent 72%),#161620}
+.club input,.club select,.club button,.club a,.plan-card input,.plan-card select,.plan-card button{max-width:100%;background:#242436;color:white;display:inline-block;border:1px solid #ffffff1f;padding:9px 13px;border-radius:14px;margin:4px 4px 4px 0;font-size:14px}
+.club button:hover,.club a,.club button[aria-pressed=true],.club .accent,.plan-card button:hover{background:#ac2448}
+.club article{margin-top:15px;border-top:1px solid #ffffff18;padding:12px 0}
+.stamps figure,.stamps div{padding:10px;background:#ffffff09;border:1px dashed #ffffff44;border-radius:16px;max-width:150px;font-weight:700}
+.stamps img{border-radius:10px;margin-bottom:12px}
+.stamps{margin:18px 0;align-items:stretch}
+@media(max-width:760px){.club-grid{display:block}}
+@media(prefers-reduced-motion:no-preference){.club section,.plan-card{animation:clubIn .4s ease-out}.club button,.club a{transition:background .2s}.stamps figure:hover{transform:rotate(-3deg)}}
+@keyframes clubIn{from{opacity:0;transform:translateY(10px)}}
