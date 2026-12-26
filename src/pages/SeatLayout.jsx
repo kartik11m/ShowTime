@@ -8,6 +8,7 @@ import isoTimeFormat from '../lib/isoTimeFormat'
 import { seats } from '../lib/seats'
 import Auditorium from '../components/Auditorium'
 import TicketCheckout from '../components/TicketCheckout'
+import {SeatGuide} from '../components/PlanTools'
 import './seats.css'
 
 const demoTaken=['A3','A4','B6','C5','C6','D1','D2','E7','F3','F4','H8','J5']
@@ -147,8 +148,9 @@ function Room({id,date,preview}) {
             <div className="map-switch">{['3D','2D'].map(label=>
               <button key={label} disabled={failed && label==='3D'} aria-pressed={mode===label} onClick={()=>setMode(label)}>{label}</button>)}</div>}
         </div>
+        {!view&&!sending&&<SeatGuide key={time.showId} show={!preview&&time.showId} taken={occupied} select={setSelected}/>}
         {failed && <p role="status">3D is unavailable on this device. Select seats on the 2D map.</p>}
-        {mode==='3D' ? <Auditorium selected={selected} occupied={occupied} view={view} onPick={pick} onFailure={fallback}/> :
+        {mode==='3D' ? <Auditorium movieId={!preview?id:null} selected={selected} occupied={occupied} view={view} onPick={pick} onFailure={fallback}/> :
           <div className="seat-plan">
             <div>Screen</div>
             <div className="seat-grid">{seats.map(({id})=>
