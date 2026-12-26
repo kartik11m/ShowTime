@@ -1,5 +1,7 @@
 import React from 'react'
 import Navbar from './components/Navbar'
+import {SocialPulse} from './components/SocialPulse'
+const Friends=React.lazy(()=>import('./pages/Friends'))
 import { Routes,Route, useLocation } from 'react-router-dom'
 import Home from './pages/Home'
 import MovieDetails from './pages/MovieDetails'
@@ -43,11 +45,14 @@ const {user} = useAppContext();
       {!isAdminRoute && !state?.movie && !state?.lobby &&
         <div key={pathname} className="screen-aperture" aria-hidden="true"/>}
       {!isAdminRoute && <Navbar/>}
+      {user&&!isAdminRoute&&<SocialPulse key={user.id}/>}
       <Routes>
+        <Route path="/friends" element={user?<React.Suspense fallback={<Loading/>}><Friends key={user.id}/></React.Suspense>:<div className="pt-32 flex justify-center"><SignIn routing="hash"/></div>}/>
         <Route path='/' element={<Home/>}/>
         <Route path='/movies' element={<Movies/>}/>
         <Route path='/snacks' element={<React.Suspense fallback={<Loading/>}><Snacks/></React.Suspense>}/>
         <Route path='/night/:id?' element={<React.Suspense fallback={<Loading/>}><MovieNight/></React.Suspense>}/>
+        <Route path='/watch/:id?' element={<React.Suspense fallback={<Loading/>}><MovieNight watch/></React.Suspense>}/>
         <Route path='/showtimes' element={<Showtimes/>}/>
         <Route path='/compare' element={<Compare/>}/>
         <Route path='/preview/:id/auditorium' element={<SeatLayout preview/>}/>
