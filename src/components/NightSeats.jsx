@@ -5,6 +5,8 @@ import { seats } from '../lib/seats'
 import Auditorium from './Auditorium'
 import '../pages/seats.css'
 
+import TicketCheckout from './TicketCheckout'
+
 export default function NightSeats({data,act,busy}){
   const {screening,host,members,payment}=data
   const [map,setMap]=useState('2D')
@@ -62,8 +64,8 @@ export default function NightSeats({data,act,busy}){
           <Eye size={17}/>{preview?'Return to map':'Preview my view'}</button>}
         <p>Choices are shared every few seconds. Seats are reserved when the host starts checkout.</p>
         <div className="booking-bar"><strong>{selected.length} / {members.length} chosen</strong>
-          {host ? <button className="pay" disabled={!ready || busy} onClick={()=>act('checkout')}>
-            Group checkout · {import.meta.env.VITE_CURRENCY}{(screening.price*members.length).toFixed(2)}</button> :
+          {host ? <TicketCheckout key={screening.id} group seats={selected} price={screening.price}
+            busy={busy} blocked={!ready} checkout={extras=>act('checkout',extras)}/> :
             <span>The host pays for the group.</span>}
         </div>
       </section>}
