@@ -6,8 +6,10 @@ import { useAppContext } from '../context/AppContext'
 import { dummyShowsData } from '../assets/assets'
 import { artwork, fallbackImage } from '../lib/artwork'
 import NightSeats from '../components/NightSeats'
+import {SmartPlan} from '../components/PlanTools'
 import NightChat from '../components/NightChat'
 import WatchParty from '../components/WatchParty'
+import WatchStage from '../components/WatchStage'
 import NightClock from '../components/NightClock'
 import './night.css'
 import './nightLive.css'
@@ -27,19 +29,19 @@ function useNightApi(){
 }
 const message=e=>e.response?.data?.message || (e.isAxiosError?'Connection lost. Please try again.':e.message)
 
-export default function MovieNight(){
+export default function MovieNight({watch=false}){
   const {id}=useParams()
   const {user,isLoaded}=useUser()
   const {hash}=useLocation()
   useEffect(()=>{window.scrollTo({top:0,behavior:'instant'})},[id])
-  return <main className="night">
+  return <main className={watch?'night watch-lounge':'night'}>
     {!isLoaded ? <p role="status">Opening Movie Night…</p> : user && id ?
-      <Room key={user.id+id} id={id}/> :
-      <Start key={user?.id+hash} user={user} invite={hash.slice(1)}/>}
+      <Room key={user.id+id} id={id} watch={watch}/> :
+      <Start key={user?.id+hash+watch} user={user} watch={watch} invite={hash.slice(1)}/>}
   </main>
 }
 
-function Start({user,invite}){
+function Start({user,invite,watch}){
   const {openSignIn}=useClerk()
   const {shows}=useAppContext()
   const api=useNightApi()
@@ -66,16 +68,17 @@ function Start({user,invite}){
     setError('')
     try{
       const data=await api(join?'nights/join':'nights',join ?
-        {name,invite:code.trim().split('#').at(-1)} : {name,title})
-      navigate('/night/'+data.id,{replace:!!invite})
+        {name,invite:code.trim().split('#').at(-1)} : {name,title,watch})
+      navigate((data.watch?'/watch/':'/night/')+data.id,{replace:!!invite})
     }catch(e){setError(message(e))}
     finally{setBusy(false)}
   }
   return <>
     <section className="night-intro">
       <div>
-        <h1>Movie night</h1>
-        <p>{invite?'You’ve been invited to a private room.':'Invite up to four friends. Vote on a film and time, then choose your seats together.'}</p>
+        <Link className="watch-switch" to={watch?'/night':'/watch'}><Sparkles size={16}/>{watch?'Plan a cinema trip':'Watch together online'} <ArrowRight size={16}/></Link>
+        <h1>{watch?'Watch rooms':'Movie night'}</h1>
+        <p>{invite?'You’ve been invited to a private room.':watch?'Bring up to four friends. Share a screen, play a video and hang out on camera.':'Invite up to four friends. Vote on a film and time, then choose your seats together.'}</p>
         {!user ? <button className="ticket-link" onClick={()=>openSignIn({fallbackRedirectUrl:location.href})}>
           <LockKeyhole size={17}/>Sign in to {invite?'join':'plan'}</button> :
           <form onSubmit={submit}>
@@ -95,14 +98,14 @@ function Start({user,invite}){
           style={{'--slot':i-(films.length-1)/2}}/>)}</div>
     </section>
     {!!rooms?.length && <section><h2>Your rooms</h2>
-      {rooms.map(r=><Link className="night-entry" key={r.id} to={'/night/'+r.id}>
+      {rooms.map(r=><Link className="night-entry" key={r.id} to={(r.watch?'/watch/':'/night/')+r.id}>
         {r.host && <Crown size={18}/>}<strong>{r.title}</strong><Users size={17}/>{r.count}/5
-        <span>{r.locked?'Screening chosen':'Voting'}</span><ArrowRight size={17}/>
+        <span>{r.watch?'Watch room':r.locked?'Screening chosen':'Voting'}</span><ArrowRight size={17}/>
       </Link>)}</section>}
   </>
 }
 
-function Room({id}){
+function Room({id,watch}){
   const [party,setParty]=useState(null)
   const api=useNightApi()
   const navigate=useNavigate()
@@ -147,12 +150,12 @@ function Room({id}){
     try{
       if(action==='checkout'){
         const result=await api('booking/create',{roomId:id,revision:data.revision,
-          showId:data.screening.id,expectedTime:data.screening.time,expectedPrice:data.screening.price,selectedSeats:data.members.map(m=>m.seat),...value})
+          showId:data.screening.id,expectedTime:data.screening.time,expectedPrice:data.screening.price,selectedSeats:data.members.filter(m=>!data.split||m.me).map(m=>m.seat),split:!!data.split,...value})
         window.location.assign(result.url)
         return
       }
       const updated=await api(path,{action,value,screening:data.screening?.id})
-      if(action==='leave') navigate('/night',{replace:true})
+      if(action==='leave'||action==='end') navigate(data.watch?'/watch':'/night',{replace:true})
       else setData(updated)
       setOffline(false)
     } catch(e){
@@ -164,20 +167,25 @@ function Room({id}){
       setBusy(false)
     }
   }
-  if(!data) return <><Link to="/night">← Your rooms</Link><p role="status">{offline?
+  if(!data) return <><Link to={watch?'/watch':'/night'}>← Your rooms</Link><p role="status">{offline?
     'Room unavailable. Check your connection or ask the host for a new invitation.':'Opening room…'}</p></>
-  const step=data.payment?2:data.locked?1:0
+  const step=data.payment||(data.split&&data.members.every(m=>m.status==='Paid'))?2:data.locked?1:0
   return <>
-    <Link to="/night">← Your rooms</Link>
+    <Link to={data.watch?'/watch':'/night'}>← Your rooms</Link>
     <header className="night-head"><h1>{data.title}</h1>
-      <ol>{['Vote','Seats','Tickets'].map((s,i)=>
-        <li key={s} aria-current={step===i?'step':undefined}>{i<step?<Check size={16}/>:i+1} {s}</li>)}</ol>
+      {!data.watch && <ol>{['Vote','Seats','Tickets'].map((s,i)=>
+        <li key={s} aria-current={step===i?'step':undefined}>{i<step?<Check size={16}/>:i+1} {s}</li>)}</ol>}
+      {data.host && <button className="end-room" disabled={busy} onClick={()=>{
+        if(window.confirm('End this room for everyone and delete its chat? Purchased tickets will stay in My Bookings.')) act('end')
+      }}>End room</button>}
     </header>
     <Members data={data} act={act} busy={busy}/>
+    {data.host&&!data.locked&&<Link to="/friends">Invite from Friends →</Link>}
     {offline && <p role="alert">Updates paused. Reconnecting…</p>}
     {error && <p role="alert">{error}</p>}
     <div className="night-live">
       <div className="night-content">
+        {data.watch?<WatchStage api={api} path={path} data={data} refresh={refresh} party={party} act={act}/>:<>
         <WatchParty api={api} path={path} party={party} host={data.host}/>
         <NightClock key={data.voteEnds || data.screening?.id || 'open'} data={data}
           act={act} busy={busy||offline} onEnd={setExpired}/>
@@ -186,6 +194,7 @@ function Room({id}){
             <Ballot data={data} act={act} busy={busy||offline}
               closed={!!data.voteEnds && (expired===data.voteEnds || Date.parse(data.voteEnds)<=data.serverTime)}/>}
         </div>
+        </>}
       </div>
       <NightChat api={api} path={path} data={data} refresh={refresh} onParty={setParty}/>
     </div>
@@ -195,7 +204,7 @@ function Room({id}){
 function Members({data,act,busy}){
   const [copied,setCopied]=useState(false)
   const [manual,setManual]=useState(false)
-  const link=location.origin+'/night#'+data.invite
+  const link=location.origin+(data.watch?'/watch#':'/night#')+data.invite
   async function copy(){
     try{
       await navigator.clipboard.writeText(link)
@@ -209,7 +218,7 @@ function Members({data,act,busy}){
       {data.members.map(m=><span key={m.key}>
         {m.host && <Crown size={15}/>}{m.name}{m.me?' (you)':''}
         {m.seat ? <b>{m.seat}</b>:m.show && !data.locked ? <Check size={15}/>:null}
-        {data.host && !m.host && !data.payment && <button disabled={busy} aria-label={'Remove '+m.name}
+        {data.host && !m.host && !data.payment && !data.split && <button disabled={busy} aria-label={'Remove '+m.name}
           onClick={()=>{
             if(window.confirm('Remove '+m.name+' and invalidate the old invitation?')){
               setCopied(false)
@@ -227,7 +236,7 @@ function Members({data,act,busy}){
       }}>Replace link</button>
       {manual && <input aria-label="Invitation" value={link} readOnly onFocus={e=>e.target.select()}/>}
     </div>}
-    {!data.host && !data.payment && <button disabled={busy} onClick={()=>{
+    {!data.host && !data.payment && !data.split && <button disabled={busy} onClick={()=>{
       if(window.confirm('Leave this movie night? Your votes and seat will be removed.')) act('leave')
     }}>Leave room</button>}
   </section>
@@ -245,6 +254,7 @@ function Ballot({data,act,busy,closed}){
   const results=<Rankings {...{data,act,busy,closed,ranked,shows,tally,format}}/>
   return <>
     {closed && results}
+    {!closed&&<SmartPlan {...{available,shows,data,act,busy,format}}/>}
     <div className="night-line"><h2>{closed?'Film results':'Pick a film'}</h2><button disabled={catalogState==='loading'} onClick={fetchShows}>Refresh showtimes</button></div>
     {!closed && <p>One vote each for a film and a screening. Change your votes until the host closes voting.</p>}
     {!options.length && <p role="status">{catalogState==='loading'?'Loading films…':'No screenings available for this group. Try refreshing.'}</p>}
