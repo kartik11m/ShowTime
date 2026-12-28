@@ -15,7 +15,8 @@
 .cb-four i{aspect-ratio:1;border-radius:50%;background:currentColor;color:#ffffff14}
 .cb-four .cb-win{outline:2px solid white}
 .cb-stars span{color:#ffd778;font-size:25px;transition:opacity .3s}
-.cb-boxes{grid-template-columns:24px repeat(3,1fr 24px);grid-template-rows:24px repeat(3,1fr 24px);aspect-ratio:1;gap:0}
+.cb-boxes{display:block;width:min(100%,480px);aspect-ratio:auto}
+.cb-box-grid{--edge:clamp(12px,3vw,24px);display:grid;grid-template-columns:var(--edge) repeat(var(--n),minmax(0,1fr) var(--edge));grid-template-rows:var(--edge) repeat(var(--n),minmax(0,1fr) var(--edge));aspect-ratio:1}
 .cb-boxes i{width:11px;height:11px;background:white;border-radius:50%;place-self:center;box-shadow:0 0 10px #ffffff88}
 .cb-boxes span{display:grid;place-items:center;font-size:24px;font-weight:bold}
 .cb-boxes button{padding:0;background:none;display:grid;place-items:center;border:none}
