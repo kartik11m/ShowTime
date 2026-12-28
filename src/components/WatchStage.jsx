@@ -15,10 +15,14 @@ function Feed({stream,muted=false}){
   useEffect(()=>{
     const video=ref.current
     if(!stream) return
+    let active=true
+    setBlocked(false)
     video.srcObject=stream
-    video.play().catch(err=>{if(err.name==='NotAllowedError') setBlocked(true)})
-    return ()=>{video.srcObject=null}
-  },[stream])
+    const play=()=>video.play().catch(err=>{if(active&&err.name==='NotAllowedError')setBlocked(true)})
+    play()
+    stream.addEventListener('addtrack',play)
+    return ()=>{active=false;stream.removeEventListener('addtrack',play);video.srcObject=null}
+  },[stream,muted])
   return <>
     <video ref={ref} muted={muted} autoPlay playsInline/>
     {blocked && <button className="watch-listen" onClick={()=>ref.current.play().then(()=>setBlocked(false))}>Play audio</button>}
@@ -27,7 +31,7 @@ function Feed({stream,muted=false}){
 
 function stop(stream){stream?.getTracks().forEach(t=>t.stop())}
 
-export default function WatchStage({api,path,data,refresh,party,act}){
+export default function WatchStage({api,path,data,refresh,party,act,onGame}){
   const [joined,join]=useState(false)
   const [error,report]=useState('')
   const [media,setMedia]=useState({peers:[]})
@@ -179,9 +183,13 @@ export default function WatchStage({api,path,data,refresh,party,act}){
     wait(true)
     try{
       if(mode==='screen'){
-        const stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true})
+        const stream=await navigator.mediaDevices.getDisplayMedia({
+          video:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:30}},
+          audio:true
+        })
         if(session!==call.current) return stop(stream)
         broadcast(mode,stream)
+        if(!stream.getAudioTracks().length)report('Screen sharing has no audio. For movie sound, share a browser tab and enable “Share tab audio” in the picker.')
       }else{
         const video=player.current
         if(!video.captureStream && !video.mozCaptureStream) throw Error()
@@ -226,7 +234,7 @@ export default function WatchStage({api,path,data,refresh,party,act}){
     })}
   </div>
   return <>
-  <RoomGames {...{api,path,data,party}} cameras={joined&&<>
+  <RoomGames {...{api,path,data,party,onGame}} cameras={joined&&<>
     {cam&&<CameraOverlay stream={cam}/>}
     {data.members.filter(m=>!m.me).map((member,index)=>{
       const peer=media.peers.find(p=>p.member===member.key)
@@ -320,7 +328,7 @@ export default function WatchStage({api,path,data,refresh,party,act}){
           <input type="url" placeholder="https://…/movie.mp4" required value={url} onChange={e=>setUrl(e.target.value)}/></label>
         <button disabled={loading}>Play for everyone</button>
       </form>}
-      <p className="watch-hint">Anyone in this room can watch your shared media. Files stream from your device. Keep this tab open.</p>
+      <p className="watch-hint">Files stream from your device. Keep this tab open. For screen audio, enable tab audio in the browser’s sharing picker. Friends may need to press Play audio.</p>
     </>}
     {error && <p role="alert">{error}</p>}
   </section>
