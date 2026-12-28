@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react'
 import {Gamepad2, ChevronDown, Trophy, Timer, Undo2, Trash2, Maximize, Minimize} from 'lucide-react'
 import './roomGames.css'
 import ClassicBoard from './ClassicBoard'
+import {predictClassic} from '../lib/predictClassic'
 
 const classics=[
  ['hands','✌️','Rock Paper Scissors','Lock in your pick'],
@@ -23,9 +24,13 @@ const inks=['#fff','#ff639b','#ffd16c','#64ffcb','#9daaff']
 function Board({game,artist,send}){
  const [color,setColor]=useState(0)
  const [line,setLine]=useState(null)
- const queue=useRef(Promise.resolve())
+ const [local,setLocal]=useState([])
  function enqueue(action,value){
-   queue.current=queue.current.then(()=>send(action,value))
+   const token=Symbol()
+   if(action==='stroke')setLocal(p=>[...p,{token,...value}])
+   Promise.resolve(send(action,value)).finally(()=>{
+     if(action==='stroke')setLocal(p=>p.filter(s=>s.token!==token))
+   })
  }
  function point(e){
    const box=e.currentTarget.getBoundingClientRect()
@@ -49,7 +54,7 @@ function Board({game,artist,send}){
       enqueue('stroke',line)
       setLine(null)
     }}>
-    {[...game.strokes,...(line?[line]:[])].map(({color,path},i)=>
+    {[...game.strokes,...local,...(line?[line]:[])].map(({color,path},i)=>
      <polyline key={i} points={path.join(' ')} fill="none" stroke={inks[color]} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/>)}
    </svg>
    {artist&&<div className="rg-row">
@@ -65,11 +70,11 @@ function Round({game,me,data,send,offset}){
  const [guess,setGuess]=useState('')
  const [time,setTime]=useState(Date.now)
  useEffect(()=>{
-   if(game.done) return
+   if(game.done||game.players) return
    const timer=setInterval(()=>setTime(Date.now()),250)
    return ()=>clearInterval(timer)
- },[game.done])
- const seconds=Math.max(0,Math.ceil((game.deadline-time-offset)/1000))
+ },[game.done,game.players])
+ const seconds=game.players?Infinity:Math.max(0,Math.ceil((game.deadline-time-offset)/1000))
  if(game.players) return <ClassicBoard {...{game,me,data,send,seconds}} title={classics.find(m=>m[0]===game.mode)[2]}/>
  const artist=game.artist===me
  const drawer=data.members.find(m=>m.key===game.artist)
@@ -96,7 +101,7 @@ function Round({game,me,data,send,offset}){
  </div>
 }
 
-export default function RoomGames({api,path,data,party,children,cameras}){
+export default function RoomGames({api,path,data,party,onGame,children,cameras}){
  const arcade=useRef(null)
  const body=useRef(null)
  const [full,setFull]=useState(false)
@@ -106,7 +111,12 @@ export default function RoomGames({api,path,data,party,children,cameras}){
    document.addEventListener('fullscreenchange',sync)
    return ()=>document.removeEventListener('fullscreenchange',sync)
  },[])
- const game=party?.game
+ const me=data.members.find(m=>m.me)?.key
+ const [pending,setPending]=useState([])
+ const queue=useRef(Promise.resolve())
+ const generation=useRef(0)
+ const game=pending.reduce((g,m)=>g?.id===m.id&&g.step===m.step?predictClassic(g,m.value,me):g,party?.game)
+ const [gridSize,setGridSize]=useState(3)
  const [toggle,setToggle]=useState({id:null,open:false})
  const [error,setError]=useState('')
  const [difficulty,setDifficulty]=useState(null)
@@ -127,13 +137,30 @@ export default function RoomGames({api,path,data,party,children,cameras}){
      else await arcade.current.requestFullscreen()
    }catch{setScreenError('Fullscreen is unavailable in this browser.')}
  }
- const me=data.members.find(m=>m.me)?.key
  const [pair,setPair]=useState([])
  const players=[0,1].map(i=>data.members.some(m=>m.key===pair[i])?pair[i]:data.members[i]?.key)
  async function send(action,value,mode){
    setError('')
-   try{await api(path+'/game',{id,action,value,mode,level,target,players,step:game?.step})}
-   catch(e){setError(e.response?.data?.message||e.message)}
+   const body={id,action,value,mode,level,target,players,gridSize,step:game?.step}
+   const token=Symbol()
+   const current=generation.current
+   if(action==='move')setPending(p=>[...p,{id,step:game.step,value,token}])
+   const request=queue.current.then(async()=>{
+     if(current!==generation.current)return
+     try{
+       const result=await api(path+'/game',body)
+       if(onGame)onGame(prev=>prev?.sequence>result.sequence?prev:{
+         ...prev,game:result.game,sequence:result.sequence,latest:result.serverTime,offset:result.serverTime-Date.now()
+       })
+       if(action==='move')setPending(p=>p.filter(m=>m.token!==token))
+     }catch(e){
+       generation.current++
+       setPending([])
+       setError(e.response?.data?.message||e.message)
+     }
+   })
+   queue.current=request
+   return request
  }
  const score=k=>game?.scores[k]||0
  return <section className="rg" ref={arcade}>
@@ -170,6 +197,10 @@ export default function RoomGames({api,path,data,party,children,cameras}){
         {[300,500,1000].map(n=><button key={n} aria-pressed={target===n} onClick={()=>setGoal(n)}>{n} pts</button>)}
       </div>}
       <strong>Classics · 2 players · 150 points per win</strong>
+      {data.host&&<div className="rg-row rg-level" role="group" aria-label="Dots and Boxes grid size">
+       <strong>Dots and Boxes grid</strong>
+       {[3,5,7].map(n=><button key={n} aria-pressed={gridSize===n} onClick={()=>setGridSize(n)}>{n} × {n}</button>)}
+      </div>}
       {data.members.length<2?<p>Invite a friend to unlock Classics.</p>:data.host&&
        <div className="rg-row cb-select">{players.map((player,i)=>
         <label key={i}>Player {i+1} <select value={player} onChange={e=>{
