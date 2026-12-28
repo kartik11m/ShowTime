@@ -185,7 +185,7 @@ function Room({id,watch}){
     {error && <p role="alert">{error}</p>}
     <div className="night-live">
       <div className="night-content">
-        {data.watch?<WatchStage api={api} path={path} data={data} refresh={refresh} party={party} act={act}/>:<>
+        {data.watch?<WatchStage api={api} path={path} data={data} refresh={refresh} party={party} onGame={setParty} act={act}/>:<>
         <WatchParty api={api} path={path} party={party} host={data.host}/>
         <NightClock key={data.voteEnds || data.screening?.id || 'open'} data={data}
           act={act} busy={busy||offline} onEnd={setExpired}/>
