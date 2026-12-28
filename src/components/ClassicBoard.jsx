@@ -3,18 +3,21 @@ import './classicBoard.css'
 const hands=['✊ Rock','✋ Paper','✌️ Scissors']
 
 function Boxes({board,boxes,can,move}){
+ const n=Math.sqrt(boxes.length)||3, width=2*n+1
  return <div className="cb-boxes">
-  {Array.from({length:49},(_,i)=>{
-    const x=i%7,y=Math.floor(i/7)
+  <div className="cb-box-grid" style={{'--n':n}}>
+  {Array.from({length:width*width},(_,i)=>{
+    const x=i%width,y=Math.floor(i/width)
     if(!(x%2||y%2)) return <i key={i}/>
     if(x%2&&y%2){
-      const owner=boxes[(y-1)/2*3+(x-1)/2]
+      const owner=boxes[(y-1)/2*n+(x-1)/2]
       return <span key={i} className={'cb-p'+owner}>{['','X','O'][owner]}</span>
     }
-    const edge=x%2?y/2*3+(x-1)/2:12+(y-1)/2*4+x/2
+    const edge=x%2?y/2*n+(x-1)/2:n*(n+1)+(y-1)/2*(n+1)+x/2
     return <button key={i} className={'cb-p'+board[edge]+(x%2?' horizontal':' vertical')}
      aria-label={'Edge '+(edge+1)} disabled={!can||!!board[edge]} onClick={()=>move(edge)}/>
   })}
+  </div>
  </div>
 }
 
@@ -29,7 +32,7 @@ export default function ClassicBoard({game,me,data,send,seconds,title}){
    can?'Your turn':name(players[active])+' to play'
  return <div className="rg-round cb">
    <div className="rg-row"><strong>ROUND {game.number} · {title}</strong>
-    {!done&&<span>{seconds}s</span>}
+    {!done&&<span>Live · No time limit</span>}
     {data.host&&!done&&<button onClick={()=>send('reveal')}>End round</button>}
    </div>
    <div className="cb-pair">{players.map((k,i)=><strong key={k} className={'cb-p'+(i+1)}>
