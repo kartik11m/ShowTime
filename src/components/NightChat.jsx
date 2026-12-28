@@ -41,7 +41,8 @@ export default function NightChat({api,path,data,refresh,onParty}){
         if(controller.signal.aborted) return
         if(result.revision>latest.current) refresh()
         if(result.cursor!==cursor) setMessages(result.messages)
-        onParty({...result.party,game:result.game,latest:result.serverTime,offset:result.serverTime-Date.now()})
+        onParty(prev=>prev?.sequence>result.sequence?prev:{
+          ...result.party,game:result.game,sequence:result.sequence,latest:result.serverTime,offset:result.serverTime-Date.now()})
         cursor=result.cursor
         setStatus('Live')
         retry=setTimeout(listen,90)
