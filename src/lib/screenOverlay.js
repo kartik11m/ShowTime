@@ -17,7 +17,7 @@ export function screenOverlay(screen,camera,corner){
  const scale=Math.min(1,1920/(settings.width||1920),1080/(settings.height||1080))
  canvas.width=Math.round((settings.width||1920)*scale)
  canvas.height=Math.round((settings.height||1080)*scale)
- let stopped=false,frame=0,last=0
+ let stopped=false,last=0
  function paint(now){
    if(stopped)return
    if(now-last>=33&&source.readyState>=2){
@@ -44,19 +44,28 @@ export function screenOverlay(screen,camera,corner){
        ctx.stroke()
      }
    }
-   schedule()
  }
- // Follow camera frames even when the shared screen is static.
- function schedule(){
-   frame=cam.requestVideoFrameCallback?cam.requestVideoFrameCallback(paint):
-     setTimeout(()=>paint(performance.now()),33)
+ // Follow both sources so a slow camera does not cap the shared video frame rate.
+ const callbacks=[]
+ function follow(video){
+   if(!video.requestVideoFrameCallback)return
+   const entry={video,id:0}
+   function tick(now){
+     if(stopped)return
+     paint(now)
+     entry.id=video.requestVideoFrameCallback(tick)
+   }
+   entry.id=video.requestVideoFrameCallback(tick)
+   callbacks.push(entry)
  }
- schedule()
+ follow(source)
+ follow(cam)
+ const fallback=!source.requestVideoFrameCallback?setInterval(()=>paint(performance.now()),33):null
  const stream=canvas.captureStream(30)
  return {stream,track:stream.getVideoTracks()[0],stop(){
    stopped=true
-   if(cam.cancelVideoFrameCallback)cam.cancelVideoFrameCallback(frame)
-   else clearTimeout(frame)
+   callbacks.forEach(({video,id})=>video.cancelVideoFrameCallback?.(id))
+   clearInterval(fallback)
    stream.getTracks().forEach(t=>t.stop())
    source.pause();cam.pause()
    source.srcObject=null;cam.srcObject=null
